@@ -75,7 +75,7 @@ function send_xlsx(array $rows): never
 	$zip->addFromString('_rels/.rels', "$xml<Relationships xmlns=\"$packageRel\"><Relationship Id=\"rId1\" Type=\"$rel/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
 	$zip->addFromString('xl/workbook.xml', "$xml<workbook xmlns=\"$main\" xmlns:r=\"$rel\"><sheets><sheet name=\"Medlemmer\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
 	$zip->addFromString('xl/_rels/workbook.xml.rels', "$xml<Relationships xmlns=\"$packageRel\"><Relationship Id=\"rId1\" Type=\"$rel/worksheet\" Target=\"worksheets/sheet1.xml\"/></Relationships>");
-	$zip->addFromString('xl/worksheets/sheet1.xml', "$xml<worksheet xmlns=\"$main\"><cols><col min=\"1\" max=\"5\" width=\"28\" customWidth=\"1\"/></cols><sheetData>$sheet</sheetData></worksheet>");
+	$zip->addFromString('xl/worksheets/sheet1.xml', "$xml<worksheet xmlns=\"$main\"><cols><col min=\"1\" max=\"6\" width=\"28\" customWidth=\"1\"/></cols><sheetData>$sheet</sheetData></worksheet>");
 	$zip->close();
 	$content = file_get_contents($file);
 	unlink($file);
@@ -193,8 +193,8 @@ if ($action === 'logout') {
 	if (!$error) {
 		if ($id) {
 			try {
-				q('UPDATE members SET name = ?, email = ?, phone = ?, joined = ?, paid_year = ? WHERE id = ?', [
-					$form['name'], $form['email'], $form['phone'], $form['joined'], $paid, $id,
+				q('UPDATE members SET name = ?, email = ?, phone = ?, address = ?, joined = ?, paid_year = ? WHERE id = ?', [
+					$form['name'], $form['email'], $form['phone'], $form['address'], $form['joined'], $paid, $id,
 				]);
 				$saved = true;
 			} catch (PDOException $e) {
@@ -212,13 +212,13 @@ if ($action === 'logout') {
 		$error = 'Et medlem med samme navn og e-post finnes allerede.';
 	}
 } elseif (isset($_GET['export'])) {
-	$rows = [['Navn', 'E-post', 'Telefon', 'Innmeldt', 'Sist betalt kontingent']];
-	foreach (q('SELECT name, email, phone, joined, paid_year FROM members ORDER BY name') as $member) {
+	$rows = [['Navn', 'E-post', 'Telefon', 'Adresse', 'Innmeldt', 'Sist betalt kontingent']];
+	foreach (q('SELECT name, email, phone, address, joined, paid_year FROM members ORDER BY name') as $member) {
 		$rows[] = array_values($member);
 	}
 	send_xlsx($rows);
 } elseif (isset($_GET['new'])) {
-	$form = ['name' => '', 'email' => '', 'phone' => '', 'joined' => date('Y-m-d'), 'paid_year' => ''];
+	$form = ['name' => '', 'email' => '', 'phone' => '', 'address' => '', 'joined' => date('Y-m-d'), 'paid_year' => ''];
 } elseif ($id) {
 	$form = q('SELECT * FROM members WHERE id = ?', [$id])->fetch() ?: redirect('Medlemmet finnes ikke lenger.');
 }
@@ -238,6 +238,7 @@ if ($form) {
 				<label>Navn <input name="name" maxlength="100" value="<?= e($form['name']) ?>" autocomplete="off" required /></label>
 				<label>E-post <input name="email" type="email" maxlength="254" value="<?= e($form['email']) ?>" autocomplete="off" required /></label>
 				<label>Telefon (valgfritt) <input name="phone" type="tel" maxlength="20" value="<?= e($form['phone']) ?>" autocomplete="off" /></label>
+				<label>Adresse med postnummer og sted (valgfritt) <input name="address" maxlength="200" value="<?= e($form['address']) ?>" autocomplete="off" /></label>
 				<label>Innmeldt <input name="joined" type="date" value="<?= e($form['joined']) ?>" required /></label>
 				<label>Sist betalt kontingent, år (valgfritt) <input name="paid_year" type="number" min="2000" max="<?= $year + 1 ?>" value="<?= e($form['paid_year']) ?>" /></label>
 				<button name="action" value="save">Lagre</button>
@@ -287,7 +288,7 @@ page_start('Medlemmer');
 			<?php else: ?>
 			<table>
 				<thead>
-					<tr><th>Navn</th><th>E-post</th><th>Telefon</th><th>Innmeldt</th><th>Kontingent <?= $year ?></th></tr>
+					<tr><th>Navn</th><th>E-post</th><th>Telefon</th><th>Adresse</th><th>Innmeldt</th><th>Kontingent <?= $year ?></th></tr>
 				</thead>
 				<tbody>
 					<?php foreach ($members as $member): ?>
@@ -295,6 +296,7 @@ page_start('Medlemmer');
 						<td><a href="?id=<?= (int) $member['id'] ?>"><?= e($member['name']) ?></a></td>
 						<td><?= e($member['email']) ?></td>
 						<td><?= e($member['phone']) ?></td>
+						<td><?= e($member['address']) ?></td>
 						<td><?= e(date('d.m.Y', strtotime($member['joined']))) ?></td>
 						<td>
 							<?php if ((int) $member['paid_year'] >= $year): ?>

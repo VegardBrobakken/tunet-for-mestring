@@ -18,6 +18,9 @@ Astro site with a membership form and a small member list in PHP. Page content i
   next to `public_html/`.
 - `php public/admin/setup.php person@example.no` creates the tables and an administrator, and prints
   the password. Run it again for the same person to give them a new password.
+- `setup.php` does not change existing tables. A database from before the address field needs this once,
+  before the new version is published:
+  `ALTER TABLE members ADD address VARCHAR(200) NOT NULL DEFAULT '';`
 - The fee is written in the "Bli medlem" section of `src/pages/index.astro`.
 - `vippsNumber` and `vippsLink` are set at the top of the same file. "Vipps nå" does nothing until
   `vippsLink` is filled in with the payment link from portal.vippsmobilepay.com.

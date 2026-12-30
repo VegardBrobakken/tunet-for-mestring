@@ -52,13 +52,14 @@ $post = function (CurlHandle $curl, array $fields) {
 
 // Sign-up
 $visitor = $client();
-$ola = ['name' => "Ola <b>O'Nordmann</b>", 'email' => 'Ola@Example.no', 'phone' => '+47 900 00 000'];
+$ola = ['name' => "Ola <b>O'Nordmann</b>", 'email' => 'Ola@Example.no', 'phone' => '+47 900 00 000', 'address' => 'Storgata 1 <b>, 0155 Oslo'];
 check('sign-up is accepted', str_contains(request($visitor, 'medlem.php', $ola), 'Location: ./#takk'));
 check('email is stored in lower case', $one('SELECT email FROM members') === 'ola@example.no');
+check('address is stored', $one('SELECT address FROM members') === $ola['address']);
 check('signing up twice gives the same answer', str_contains(request($visitor, 'medlem.php', $ola), '#takk'));
 check('signing up twice stores one member', (int) $one('SELECT COUNT(*) FROM members') === 1);
 check('two people can share an email', str_contains(request($visitor, 'medlem.php', ['name' => 'Kari'] + $ola), '#takk') && (int) $one('SELECT COUNT(*) FROM members') === 2);
-foreach (['no name' => ['name' => ' '], 'bad email' => ['email' => 'ola'], 'bad phone' => ['phone' => 'ring meg'], 'array as name' => ['name' => ['x']], 'bot field' => ['website' => 'x', 'name' => 'Bot']] as $what => $change) {
+foreach (['no name' => ['name' => ' '], 'bad email' => ['email' => 'ola'], 'bad phone' => ['phone' => 'ring meg'], 'no address' => ['address' => ' '], 'long address' => ['address' => str_repeat('x', 201)], 'array as name' => ['name' => ['x']], 'bot field' => ['website' => 'x', 'name' => 'Bot']] as $what => $change) {
 	check("rejected: $what", str_contains(request($visitor, 'medlem.php', $change + $ola), '#feil'));
 }
 check('rejected sign-ups are not stored', (int) $one('SELECT COUNT(*) FROM members') === 2);
@@ -82,6 +83,7 @@ $login = $post($admin, ['action' => 'login', 'email' => 'Admin@example.no', 'pas
 check('right password logs in', str_contains($login, '303') && str_contains($login, 'HttpOnly') && str_contains($login, 'SameSite=Strict'));
 $list = request($admin, 'admin/');
 check('list shows members, escaped', str_contains($list, 'ola@example.no') && str_contains($list, 'Ola &lt;b&gt;') && !str_contains($list, 'Ola <b>'));
+check('list shows address, escaped', str_contains($list, 'Storgata 1 &lt;b&gt;, 0155 Oslo'));
 
 // Managing members
 request($admin, 'admin/', ['action' => 'delete', 'id' => 1, 'csrf' => 'feil']);
@@ -96,6 +98,8 @@ $post($admin, ['id' => $id, 'name' => 'Per Å. Ås', 'phone' => '=1+1'] + $per);
 check('formula as phone is refused', $one("SELECT name FROM members WHERE id = $id") === 'Per Ås');
 $post($admin, ['id' => $id, 'name' => '=1+1 Ås'] + $per);
 check('member is edited', $one("SELECT name FROM members WHERE id = $id") === '=1+1 Ås');
+$post($admin, ['id' => $id, 'name' => '=1+1 Ås', 'address' => 'Nygata 2, 5003 Bergen'] + $per);
+check('address is edited', $one("SELECT address FROM members WHERE id = $id") === 'Nygata 2, 5003 Bergen');
 $post($admin, ['action' => 'paid', 'id' => $id]);
 check('member is marked as paid', $one("SELECT paid_year FROM members WHERE id = $id") == date('Y'));
 
@@ -105,6 +109,7 @@ $zip = new ZipArchive();
 check('export is a valid zip', $zip->open("$dir/export.xlsx", ZipArchive::CHECKCONS) === true);
 $sheet = simplexml_load_string($zip->getFromName('xl/worksheets/sheet1.xml'));
 $cells = array_map(fn($row) => (string) $row->c[0]->is->t, iterator_to_array($sheet->sheetData->row, false));
+check('export has the address', str_contains($zip->getFromName('xl/worksheets/sheet1.xml'), 'Nygata 2, 5003 Bergen'));
 check('export has every member as text', count($cells) === 4 && in_array('=1+1 Ås', $cells, true) && in_array($ola['name'], $cells, true));
 
 $post($admin, ['action' => 'delete', 'id' => $id]);

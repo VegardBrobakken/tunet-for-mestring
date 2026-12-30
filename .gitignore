@@ -24,5 +24,6 @@ pnpm-debug.log*
 .idea/
 
 # database login and local member data
+/private/
 config.php
 *.sqlite

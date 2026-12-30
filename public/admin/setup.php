@@ -18,6 +18,7 @@ q("CREATE TABLE IF NOT EXISTS members (
 	name VARCHAR(100) NOT NULL,
 	email VARCHAR(254) NOT NULL,
 	phone VARCHAR(20) NOT NULL,
+	address VARCHAR(200) NOT NULL DEFAULT '',
 	joined DATE NOT NULL,
 	paid_year INTEGER NULL,
 	UNIQUE (email, name)

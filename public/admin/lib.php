@@ -38,11 +38,14 @@ function clean_member(array $in): array
 		'name' => $text('name'),
 		'email' => mb_strtolower($text('email')),
 		'phone' => $text('phone'),
+		'address' => $text('address'),
 	];
 	$error = match (true) {
 		!preg_match('/^[^\p{C}]{1,100}$/u', $member['name']) => 'Skriv inn et navn på høyst 100 tegn.',
 		strlen($member['email']) > 254 || !filter_var($member['email'], FILTER_VALIDATE_EMAIL) => 'Skriv inn en gyldig e-postadresse.',
 		!preg_match('/^[0-9+() -]{0,20}$/', $member['phone']) => 'Telefonnummeret kan bare inneholde tall, mellomrom og + ( ) -.',
+		// May be empty here: members from before the field was added have no address. medlem.php requires it.
+		!preg_match('/^[^\p{C}]{0,200}$/u', $member['address']) => 'Skriv inn en adresse på høyst 200 tegn.',
 		default => null,
 	};
 	return [$member, $error];
@@ -52,8 +55,8 @@ function clean_member(array $in): array
 function add_member(array $member, string $joined, ?int $paidYear = null): bool
 {
 	try {
-		q('INSERT INTO members (name, email, phone, joined, paid_year) VALUES (?, ?, ?, ?, ?)', [
-			$member['name'], $member['email'], $member['phone'], $joined, $paidYear,
+		q('INSERT INTO members (name, email, phone, address, joined, paid_year) VALUES (?, ?, ?, ?, ?, ?)', [
+			$member['name'], $member['email'], $member['phone'], $member['address'], $joined, $paidYear,
 		]);
 		return true;
 	} catch (PDOException $e) {

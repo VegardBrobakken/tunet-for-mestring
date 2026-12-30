@@ -17,7 +17,7 @@ try {
 	$visitor = 'signup ' . $_SERVER['REMOTE_ADDR'];
 	[$member, $error] = clean_member($_POST);
 	// "website" is hidden from people, so only bots fill it in.
-	if ($error || ($_POST['website'] ?? '') !== '' || throttled($visitor, 20)) {
+	if ($error || $member['address'] === '' || ($_POST['website'] ?? '') !== '' || throttled($visitor, 20)) {
 		finish('feil');
 	}
 	record_attempt($visitor);

@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Domeneshop
 
 on:
   push:
@@ -7,22 +7,32 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency: deploy
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: withastro/action@v6
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Upload dist/ to public_html/
+        env:
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          # SHA256:2hPNf3hoq1ooXbWQ18kT3q8OuLa80bn4+DuAYF5RT5w
+          HOST_KEY: sftp1.no1.essentialhosting.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGZWPZIGZkOXeCAzxL78lU5bgPoigJ2cg8e0oK5zxv3W
+        # Password login, because the server does not let us install an SSH key.
+        # ssh gets the password by running the SSH_ASKPASS script. -b turns that off unless BatchMode=no.
+        # ponytail: only adds and overwrites; delete removed pages from public_html/ by hand.
+        run: |
+          mkdir -p ~/.ssh
+          echo "$HOST_KEY" >> ~/.ssh/known_hosts
+          printf '#!/bin/sh\nprintenv SFTP_PASSWORD\n' > "$RUNNER_TEMP/askpass"
+          chmod +x "$RUNNER_TEMP/askpass"
+          export SSH_ASKPASS="$RUNNER_TEMP/askpass" SSH_ASKPASS_REQUIRE=force
+          printf 'cd public_html\nput -r dist/. .\n' | sftp -o BatchMode=no -o NumberOfPasswordPrompts=1 -b - "$SFTP_USER@sftp1.no1.essentialhosting.net"

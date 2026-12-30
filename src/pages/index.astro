@@ -6,9 +6,9 @@ const title = 'Tunet for Mestring';
 const description = 
 	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
-// Address that receives the sign-up form as a POST with name, email and phone.
-// While it is empty, the form is shown but cannot be sent.
-const signupUrl = '';
+const vippsNumber = '[Vippsnummer]';
+// Payment link from portal.vippsmobilepay.com. The Vipps button does nothing until this is set.
+const vippsLink: string | undefined = undefined;
 
 const offers = [
 	{ name: 'Natur og dyr', text: 'Aktiviteter knyttet til natur og dyr, for alle aldersgrupper.' },
@@ -55,6 +55,7 @@ const offers = [
 					<a href="#om">Om oss</a>
 					<a href="#tilbud">Tilbud</a>
 					<a href="#medlem">Bli medlem</a>
+					<a href="#stott">Støtt oss</a>
 					<a href="#kontakt">Kontakt</a>
 				</nav>
 			</div>
@@ -69,8 +70,8 @@ const offers = [
 						aldre.
 					</p>
 					<div class="actions">
-						<a class="button" href="#kontakt">Ta kontakt</a>
-						<a class="button outline" href="#medlem">Bli medlem</a>
+						<a class="button" href="#medlem">Bli medlem</a>
+						<a class="button outline" href="#stott">Støtt oss</a>
 					</div>
 				</div>
 				<!-- A "tun" seen from above: buildings around a shared yard -->
@@ -146,34 +147,63 @@ const offers = [
 
 			<section id="medlem" class="wrap split">
 				<h2>Bli medlem</h2>
-				<form method="post" action={signupUrl || undefined}>
-					<label>
-						Navn
-						<input name="name" autocomplete="name" maxlength="100" required />
-					</label>
-					<label>
-						E-post
-						<input name="email" type="email" autocomplete="email" maxlength="254" required />
-					</label>
-					<label>
-						Telefon (valgfritt)
-						<input name="phone" type="tel" autocomplete="tel" maxlength="20" />
-					</label>
-					<p>Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.</p>
-					<button class="button" disabled={!signupUrl}>Meld deg inn</button>
-				</form>
+				<div>
+					<!-- medlem.php sends people back to one of these messages -->
+					<p id="takk" class="message" role="status">
+						Takk, vi har mottatt innmeldingen! Betal 50 kr med Vipps til {vippsNumber}, og skriv navnet
+						ditt i meldingen. Har du allerede betalt for i år, trenger du ikke betale igjen.
+					</p>
+					<p id="feil" class="message" role="alert">
+						Innmeldingen ble ikke sendt. Sjekk feltene og prøv igjen, eller ta kontakt med oss.
+					</p>
+					<form method="post" action={`${base}medlem.php`}>
+						<p>Medlemskap koster 50 kr per år. Du betaler med Vipps etter at du har meldt deg inn.</p>
+						<label>
+							Navn
+							<input name="name" autocomplete="name" maxlength="100" required />
+						</label>
+						<label>
+							E-post
+							<input name="email" type="email" autocomplete="email" maxlength="254" required />
+						</label>
+						<label>
+							Telefon (valgfritt)
+							<input name="phone" type="tel" autocomplete="tel" maxlength="20" />
+						</label>
+						<label class="trap" aria-hidden="true">
+							La dette feltet stå tomt
+							<input name="website" tabindex="-1" autocomplete="off" />
+						</label>
+						<p>Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.</p>
+						<button class="button">Meld deg inn</button>
+					</form>
+				</div>
 			</section>
 
-			<section id="kontakt" class="contact">
+			<section class="contact">
 				<div class="wrap split">
-					<h2>Kontakt</h2>
-					<!-- Use <a href="mailto:…"> and <a href="tel:…"> once the real details are in place -->
-					<address>
-						[E-postadresse]<br />
-						[Telefonnummer]<br />
-						Snertingdalsvegen 1816,<br />
-						2838 Snertingdal
-					</address>
+					<div id="stott" class="text">
+						<h2>Støtt oss</h2>
+						<p>
+							Vil du gi et bidrag til foreningen? Trykk på knappen for å åpne Vipps, eller bruk
+							Vippsnummeret vårt i appen. Du velger selv beløpet.
+						</p>
+						<p>
+							Vippsnummer
+							<strong class="number">{vippsNumber}</strong>
+						</p>
+						<p><a class="button" href={vippsLink}>Vipps nå</a></p>
+					</div>
+					<div id="kontakt" class="text">
+						<h2>Kontakt</h2>
+						<!-- Use <a href="mailto:…"> and <a href="tel:…"> once the real details are in place -->
+						<address>
+							[E-postadresse]<br />
+							[Telefonnummer]<br />
+							Snertingdalsvegen 1816,<br />
+							2838 Snertingdal
+						</address>
+					</div>
 				</div>
 			</section>
 		</main>
@@ -208,7 +238,8 @@ const offers = [
 		box-sizing: border-box;
 	}
 
-	html {
+	/* Only after a click in the page: on page load it would cancel the jump to a #address */
+	html:focus-within {
 		scroll-behavior: smooth;
 	}
 
@@ -371,10 +402,32 @@ const offers = [
 		cursor: pointer;
 	}
 
-	button:disabled,
-	button:disabled:hover {
-		background: var(--green);
-		cursor: not-allowed;
+	.message {
+		display: none;
+		max-width: 28rem;
+		margin-bottom: 1.25rem;
+		padding: 0.8rem 1rem;
+		border-radius: 6px;
+		background: var(--field);
+		scroll-margin-top: 10rem;
+	}
+
+	.message:target {
+		display: block;
+	}
+
+	#feil {
+		background: var(--barn);
+		color: var(--paper);
+	}
+
+	#takk:target ~ form {
+		display: none;
+	}
+
+	.trap {
+		position: absolute;
+		left: -200vw;
 	}
 
 	form {
@@ -458,9 +511,33 @@ const offers = [
 		border-radius: 12px;
 	}
 
+	.number {
+		display: block;
+		font-size: 2rem;
+		line-height: 1.2;
+	}
+
 	.contact {
 		background: var(--green);
 		color: var(--paper);
+	}
+
+	.contact .split {
+		row-gap: 3rem;
+	}
+
+	.contact .text {
+		align-content: start;
+		scroll-margin-top: 2rem;
+	}
+
+	.contact .button:not(:hover) {
+		background: #ff5b24;
+		color: #fff;
+	}
+
+	.contact :focus-visible {
+		outline-color: var(--paper);
 	}
 
 	address {
@@ -584,6 +661,10 @@ const offers = [
 		.split {
 			grid-template-columns: 1fr 2fr;
 		}
+
+		.contact .split {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 
 	@media (min-width: 55rem) {
@@ -598,7 +679,7 @@ const offers = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		html {
+		html:focus-within {
 			scroll-behavior: auto;
 		}
 	}

@@ -50,19 +50,25 @@ header {
 }
 
 .logo {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.6rem;
-	font-weight: 700;
-	text-decoration: none;
+	display: inline-block;
 }
 
-.logo:hover {
-	text-decoration: underline;
+.logo img {
+	display: block;
+	width: auto;
+	height: 4.5rem;
+	/* The file has a white background; this lets the page colour through */
+	mix-blend-mode: multiply;
 }
 
 .narrow .logo {
-	margin-bottom: 2rem;
+	display: block;
+	width: fit-content;
+	margin: 0 auto 2rem;
+}
+
+.narrow .logo img {
+	height: 7rem;
 }
 
 main {
@@ -71,6 +77,13 @@ main {
 
 .narrow {
 	max-width: 26rem;
+}
+
+.login {
+	display: grid;
+	align-content: center;
+	min-height: 100vh;
+	min-height: 100svh;
 }
 
 h1 {

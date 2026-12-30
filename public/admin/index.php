@@ -85,8 +85,7 @@ function send_xlsx(array $rows): never
 	exit;
 }
 
-// The site icon stands in until there is a real logo.
-const LOGO = '<a class="logo" href="../" title="Til nettsiden"><img src="../favicon.svg" alt="" width="36" height="36" />Tunet for Mestring</a>';
+const LOGO = '<a class="logo" href="../" title="Til nettsiden"><img src="../tunetformestring-logo.jpg" alt="Tunet for Mestring" width="1307" height="663" /></a>';
 
 function page_start(string $title): void
 {
@@ -147,10 +146,9 @@ if (!$admin) {
 	}
 	page_start('Logg inn');
 	?>
-		<main class="narrow">
+		<main class="narrow login">
 			<?= LOGO ?>
 
-			<h1>Medlemsregister</h1>
 			<?php if ($error ??= ($_SESSION['message'] ?? null) ?: null): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
 			<form method="post" action="./">
 				<?= csrf() ?>

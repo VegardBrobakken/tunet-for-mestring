@@ -44,7 +44,9 @@ const offers = [
 
 		<header>
 			<div class="wrap">
-				<a class="brand" href={base}>{title}</a>
+				<a class="brand" href={base}>
+					<img src={`${base}tunetformestring-logo.jpg`} alt={title} width="1307" height="663" />
+				</a>
 				<button class="menu" popovertarget="meny" aria-label="Meny">
 					<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
 						<path class="bars" d="M3 6h18M3 12h18M3 18h18" />
@@ -55,7 +57,6 @@ const offers = [
 					<a href="#om">Om oss</a>
 					<a href="#tilbud">Tilbud</a>
 					<a href="#medlem">Bli medlem</a>
-					<a href="#stott">Støtt oss</a>
 					<a href="#kontakt">Kontakt</a>
 				</nav>
 			</div>
@@ -74,24 +75,7 @@ const offers = [
 						<a class="button outline" href="#stott">Støtt oss</a>
 					</div>
 				</div>
-				<!-- A "tun" seen from above: buildings around a shared yard -->
-				<svg viewBox="0 0 400 320" aria-hidden="true">
-					<rect width="400" height="320" fill="var(--field)" />
-					<path d="M195 320C195 265 205 225 200 165" fill="none" stroke="var(--paper)" stroke-width="20" />
-					<ellipse cx="200" cy="160" rx="78" ry="54" fill="var(--paper)" />
-					<g stroke="var(--paper)" stroke-width="2">
-						<path fill="var(--barn)" d="M110 32h180v54H110zM110 59h180" />
-						<path fill="var(--green)" d="M44 100h54v120H44zM71 100v120" />
-						<path fill="var(--green)" d="M302 110h54v84h-54zM329 110v84" />
-						<path fill="var(--barn)" d="M242 236h96v48h-96zM242 260h96" />
-					</g>
-					<g fill="var(--green)">
-						<circle cx="200" cy="154" r="20" />
-						<circle cx="80" cy="268" r="14" />
-						<circle cx="112" cy="282" r="10" />
-						<circle cx="350" cy="58" r="13" />
-					</g>
-				</svg>
+				<img src={`${base}tunetformestring-logo-square.jpg`} alt="" width="1488" height="1488" />
 			</section>
 
 			<section id="om" class="wrap split">
@@ -178,7 +162,10 @@ const offers = [
 							La dette feltet stå tomt
 							<input name="website" tabindex="-1" autocomplete="off" />
 						</label>
-						<p>Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.</p>
+						<p>
+							Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.
+							Les <a href={`${base}personvern/`}>personvernerklæringen</a>.
+						</p>
 						<button class="button">Meld deg inn</button>
 					</form>
 				</div>
@@ -200,9 +187,9 @@ const offers = [
 					</div>
 					<div id="kontakt" class="text">
 						<h2>Kontakt</h2>
-						<!-- Use <a href="mailto:…"> and <a href="tel:…"> once the real details are in place -->
+						<!-- Use <a href="tel:…"> once the real phone number is in place -->
 						<address>
-							[E-postadresse]<br />
+							<a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a><br />
 							[Telefonnummer]<br />
 							Snertingdalsvegen 1816,<br />
 							2838 Snertingdal
@@ -215,6 +202,7 @@ const offers = [
 		<footer class="wrap">
 			<p>© {new Date().getFullYear()} {title}</p>
 			<p>Org.nr. 937 766 556</p>
+			<p><a href={`${base}personvern/`}>Personvern</a></p>
 			<p class="credit">Utviklet av <a href="https://brobakkensolutions.no/">Brobakken Solutions</a></p>
 		</footer>
 
@@ -323,9 +311,12 @@ const offers = [
 		text-decoration: underline;
 	}
 
-	.brand {
-		padding-block: 0.4rem;
-		font-weight: 700;
+	.brand img {
+		display: block;
+		width: auto;
+		height: 4.5rem;
+		/* The file has a white background; this lets the page colour through */
+		mix-blend-mode: multiply;
 	}
 
 	.menu {
@@ -356,11 +347,14 @@ const offers = [
 		padding-block: clamp(2rem, 6vw, 5rem);
 	}
 
-	.hero svg {
+	.hero img {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 12px;
+		/* Trims the empty space above and below the logo */
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		mix-blend-mode: multiply;
 	}
 
 	.lead {
@@ -577,6 +571,10 @@ const offers = [
 			min-height: 4rem;
 		}
 
+		.brand img {
+			height: 3.5rem;
+		}
+
 		.menu {
 			display: grid;
 			place-items: center;
@@ -639,12 +637,6 @@ const offers = [
 
 		.lead {
 			margin-block: 1rem 1.5rem;
-		}
-
-		.hero svg {
-			width: calc(100% + 2.5rem);
-			margin-inline: -1.25rem;
-			border-radius: 0;
 		}
 
 		.button {

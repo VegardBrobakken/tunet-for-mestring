@@ -1,0 +1,148 @@
+---
+// Describes what medlem.php and admin/ store. Update it when they change.
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="format-detection" content="telephone=no" />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<title>Personvernerklæring – Tunet for Mestring</title>
+	</head>
+	<body>
+		<main>
+			<p><a href={base}>Til forsiden</a></p>
+			<h1>Personvernerklæring</h1>
+			<p>
+				Her forklarer vi hvilke opplysninger Tunet for Mestring lagrer om deg som er medlem eller
+				bruker nettsiden, hvorfor vi gjør det, og hvilke rettigheter du har.
+			</p>
+
+			<h2>Hvem er ansvarlig?</h2>
+			<p>
+				Tunet for Mestring (org.nr. 937 766 556), Snertingdalsvegen 1816, 2838 Snertingdal, er
+				behandlingsansvarlig. Spørsmål om personvern kan du sende
+				til <a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a>.
+			</p>
+
+			<h2>Hva vi lagrer om medlemmer</h2>
+			<ul>
+				<li>navn, e-postadresse og adresse</li>
+				<li>telefonnummer, hvis du oppgir det</li>
+				<li>datoen du meldte deg inn</li>
+				<li>hvilket år du sist betalte kontingent</li>
+			</ul>
+			<p>
+				Vi får opplysningene fra deg når du melder deg inn. Navn, e-post og adresse må fylles ut for å
+				bli medlem på nettsiden. Telefonnummer er frivillig.
+			</p>
+
+			<h2>Hvorfor vi lagrer det</h2>
+			<p>
+				Vi bruker opplysningene til å føre medlemsliste, følge opp kontingenten og kontakte deg om
+				medlemskapet. Grunnlaget er avtalen om medlemskap (personvernforordningen artikkel 6 nr. 1
+				bokstav b). Vi bruker dem ikke til reklame, og vi selger dem ikke.
+			</p>
+
+			<h2>Når du bruker nettsiden</h2>
+			<p>
+				Vi bruker ikke informasjonskapsler til statistikk eller sporing. Bare administratorer som
+				logger inn i medlemslisten, får en informasjonskapsel. Den er nødvendig for innloggingen.
+			</p>
+			<p>
+				For å stoppe misbruk lagrer vi en kode laget av IP-adressen din når du sender
+				innmeldingsskjemaet. Ved mislykket innlogging i medlemslisten gjør vi det samme med IP-adressen
+				og e-postadressen. Kodene brukes i 15 minutter og slettes neste gang noen bruker skjemaet eller
+				prøver å logge inn. Webhotellet kan også føre tekniske logger med IP-adresser. Grunnlaget er vår
+				berettigede interesse i å holde nettsiden trygg (artikkel 6 nr. 1 bokstav f).
+			</p>
+
+			<h2>Hvem som får se opplysningene</h2>
+			<ul>
+				<li>Personer i foreningen som administrerer medlemslisten.</li>
+				<li>Domeneshop, som lagrer nettsiden og medlemslisten for oss.</li>
+				<li>
+					Brobakken Solutions, som utvikler og vedlikeholder nettsiden og har tilgang til medlemslisten.
+				</li>
+			</ul>
+			<p>
+				Når du betaler med Vipps, behandler Vipps MobilePay opplysninger om betalingen etter sin egen
+				personvernerklæring. Vi får se navnet ditt, beløpet og meldingen du skriver.
+			</p>
+
+			<h2>Hvor lenge vi lagrer det</h2>
+			<p>
+				Vi lagrer opplysningene så lenge du er medlem, og sletter dem senest 12 måneder etter at
+				medlemskapet er avsluttet. Opplysninger som inngår i regnskapet, beholder vi så lenge loven
+				krever.
+			</p>
+
+			<h2>Rettighetene dine</h2>
+			<p>
+				Du kan be om å få se, rette, slette eller få utlevert opplysningene vi har om deg. Du kan også
+				be oss begrense bruken av dem, eller protestere mot bruk som bygger på berettiget interesse.
+				Send en e-post til <a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a>, så
+				svarer vi senest innen en måned.
+			</p>
+			<p>
+				Mener du at vi bryter reglene, kan du
+				klage til <a href="https://www.datatilsynet.no/">Datatilsynet</a>. Ta gjerne kontakt med oss først.
+			</p>
+
+			<p>Sist oppdatert 31. desember 2026.</p>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+		background: #f3f5ef;
+		color: #1b2623;
+		font: 1.125rem/1.6 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+	}
+
+	main {
+		width: min(100% - 2.5rem, 40rem);
+		margin-inline: auto;
+		padding-block: 2rem 4rem;
+	}
+
+	h1,
+	h2 {
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 8vw, 3rem);
+		overflow-wrap: break-word;
+	}
+
+	h2 {
+		margin: 2.5rem 0 0.75rem;
+		font-size: 1.5rem;
+	}
+
+	p,
+	ul {
+		margin: 0 0 1rem;
+	}
+
+	ul {
+		padding-left: 1.25rem;
+	}
+
+	a {
+		color: inherit;
+		text-underline-offset: 0.25em;
+	}
+
+	:focus-visible {
+		outline: 3px solid #9b3527;
+		outline-offset: 3px;
+	}
+</style>

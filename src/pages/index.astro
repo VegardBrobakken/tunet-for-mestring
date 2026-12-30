@@ -1,12 +1,26 @@
 ---
+// Facts come from Brønnøysundregistrene (org.nr. 937 766 556).
 // Text in [brackets] is placeholder content and must be replaced before launch.
+const base = import.meta.env.BASE_URL;
 const title = 'Tunet for Mestring';
-const description = '[Kort beskrivelse av Tunet for Mestring]';
+const description = 
+	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
 const offers = [
-	{ name: '[Tilbud 1]', text: '[Hva tilbudet er, og hvem det passer for.]' },
-	{ name: '[Tilbud 2]', text: '[Hva tilbudet er, og hvem det passer for.]' },
-	{ name: '[Tilbud 3]', text: '[Hva tilbudet er, og hvem det passer for.]' },
+	{ name: 'Natur og dyr', text: 'Aktiviteter knyttet til natur og dyr, for alle aldersgrupper.' },
+	{
+		name: 'Frivillig arbeid og arbeidstrening',
+		text: 'For deg som ønsker aktivitet og struktur i hverdagen.',
+	},
+	{
+		name: 'På tvers av generasjoner',
+		text: 'Aktiviteter som samler folk i ulike aldre og bidrar til lokal tilhørighet.',
+	},
+	{
+		name: 'Møter',
+		text: 'Møter for å forebygge ensomhet, utenforskap og psykiske helseproblemer.',
+	},
+	{ name: 'Barn og ungdom', text: 'Tilbud til barn og ungdom med sosial angst.' },
 ];
 ---
 
@@ -16,14 +30,14 @@ const offers = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
 		<title>{title}</title>
 	</head>
 	<body>
 		<a class="skip" href="#innhold">Hopp til innhold</a>
 
 		<header class="wrap">
-			<a class="brand" href="/">{title}</a>
+			<a class="brand" href={base}>{title}</a>
 			<nav aria-label="Hovedmeny">
 				<a href="#om">Om oss</a>
 				<a href="#tilbud">Tilbud</a>
@@ -35,7 +49,10 @@ const offers = [
 			<section class="hero wrap">
 				<div>
 					<h1>{title}</h1>
-					<p class="lead">[Én eller to setninger om hva dere gjør, og for hvem.]</p>
+					<p class="lead">
+						En frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle
+						aldre.
+					</p>
 					<a class="button" href="#kontakt">Ta kontakt</a>
 				</div>
 				<!-- A "tun" seen from above: buildings around a shared yard -->
@@ -60,7 +77,17 @@ const offers = [
 
 			<section id="om" class="wrap split">
 				<h2>Om oss</h2>
-				<p>[Fortell hvem dere er, hvor dere holder til, og hvordan dere jobber.]</p>
+				<div class="text">
+					<p>
+						Tunet for Mestring ble stiftet i 2026 og holder til i Snertingdal i Gjøvik kommune. Vi vil
+						skape aktiviteter på tvers av generasjoner, bidra til lokal tilhørighet og forebygge
+						ensomhet og utenforskap.
+					</p>
+					<p>
+						Foreningen er registrert i Frivillighetsregisteret og deltar i Grasrotandelen. Spiller du
+						hos Norsk Tipping, kan du velge oss som din grasrotmottaker.
+					</p>
+				</div>
 			</section>
 
 			<section id="tilbud" class="wrap split">
@@ -82,14 +109,14 @@ const offers = [
 					<address>
 						[E-postadresse]<br />
 						[Telefonnummer]<br />
-						[Besøksadresse]
+						Snertingdalsvegen 1816, 2838 Snertingdal
 					</address>
 				</div>
 			</section>
 		</main>
 
 		<footer class="wrap">
-			<p>© {new Date().getFullYear()} {title}</p>
+			<p>© {new Date().getFullYear()} {title} · Org.nr. 937 766 556</p>
 		</footer>
 	</body>
 </html>
@@ -240,6 +267,11 @@ const offers = [
 
 	.split p {
 		max-width: 60ch;
+	}
+
+	.text {
+		display: grid;
+		gap: 1rem;
 	}
 
 	ul {

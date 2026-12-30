@@ -1,0 +1,278 @@
+---
+// Text in [brackets] is placeholder content and must be replaced before launch.
+const title = 'Tunet for Mestring';
+const description = '[Kort beskrivelse av Tunet for Mestring]';
+
+const offers = [
+	{ name: '[Tilbud 1]', text: '[Hva tilbudet er, og hvem det passer for.]' },
+	{ name: '[Tilbud 2]', text: '[Hva tilbudet er, og hvem det passer for.]' },
+	{ name: '[Tilbud 3]', text: '[Hva tilbudet er, og hvem det passer for.]' },
+];
+---
+
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<a class="skip" href="#innhold">Hopp til innhold</a>
+
+		<header class="wrap">
+			<a class="brand" href="/">{title}</a>
+			<nav aria-label="Hovedmeny">
+				<a href="#om">Om oss</a>
+				<a href="#tilbud">Tilbud</a>
+				<a href="#kontakt">Kontakt</a>
+			</nav>
+		</header>
+
+		<main id="innhold">
+			<section class="hero wrap">
+				<div>
+					<h1>{title}</h1>
+					<p class="lead">[Én eller to setninger om hva dere gjør, og for hvem.]</p>
+					<a class="button" href="#kontakt">Ta kontakt</a>
+				</div>
+				<!-- A "tun" seen from above: buildings around a shared yard -->
+				<svg viewBox="0 0 400 320" aria-hidden="true">
+					<rect width="400" height="320" rx="12" fill="var(--field)" />
+					<path d="M195 320C195 265 205 225 200 165" fill="none" stroke="var(--paper)" stroke-width="20" />
+					<ellipse cx="200" cy="160" rx="78" ry="54" fill="var(--paper)" />
+					<g stroke="var(--paper)" stroke-width="2">
+						<path fill="var(--barn)" d="M110 32h180v54H110zM110 59h180" />
+						<path fill="var(--green)" d="M44 100h54v120H44zM71 100v120" />
+						<path fill="var(--green)" d="M302 110h54v84h-54zM329 110v84" />
+						<path fill="var(--barn)" d="M242 236h96v48h-96zM242 260h96" />
+					</g>
+					<g fill="var(--green)">
+						<circle cx="200" cy="154" r="20" />
+						<circle cx="80" cy="268" r="14" />
+						<circle cx="112" cy="282" r="10" />
+						<circle cx="350" cy="58" r="13" />
+					</g>
+				</svg>
+			</section>
+
+			<section id="om" class="wrap split">
+				<h2>Om oss</h2>
+				<p>[Fortell hvem dere er, hvor dere holder til, og hvordan dere jobber.]</p>
+			</section>
+
+			<section id="tilbud" class="wrap split">
+				<h2>Tilbud</h2>
+				<ul>
+					{offers.map(({ name, text }) => (
+						<li>
+							<h3>{name}</h3>
+							<p>{text}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section id="kontakt" class="contact">
+				<div class="wrap split">
+					<h2>Kontakt</h2>
+					<!-- Use <a href="mailto:…"> and <a href="tel:…"> once the real details are in place -->
+					<address>
+						[E-postadresse]<br />
+						[Telefonnummer]<br />
+						[Besøksadresse]
+					</address>
+				</div>
+			</section>
+		</main>
+
+		<footer class="wrap">
+			<p>© {new Date().getFullYear()} {title}</p>
+		</footer>
+	</body>
+</html>
+
+<style>
+	:root {
+		--paper: #f3f5ef;
+		--ink: #1b2623;
+		--green: #1f3d36;
+		--field: #b9cbab;
+		--barn: #9b3527;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		margin: 0;
+		background: var(--paper);
+		color: var(--ink);
+		font: 1.125rem/1.6 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+	}
+
+	h1,
+	h2,
+	h3,
+	p,
+	ul {
+		margin: 0;
+	}
+
+	h1,
+	h2 {
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	h1 {
+		font-size: clamp(2.5rem, 6vw, 4.25rem);
+	}
+
+	h2 {
+		font-size: 2rem;
+	}
+
+	h3 {
+		font-size: 1.25rem;
+	}
+
+	a {
+		color: inherit;
+		text-underline-offset: 0.25em;
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--barn);
+		outline-offset: 3px;
+	}
+
+	.wrap {
+		width: min(100% - 2.5rem, 68rem);
+		margin-inline: auto;
+	}
+
+	.skip {
+		position: absolute;
+		left: -999px;
+	}
+
+	.skip:focus {
+		left: 1rem;
+		top: 1rem;
+		padding: 0.5rem 1rem;
+		background: var(--paper);
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 2rem;
+		padding-block: 1.25rem;
+	}
+
+	header a {
+		display: inline-block;
+		padding-block: 0.4rem;
+		text-decoration: none;
+	}
+
+	header a:hover {
+		text-decoration: underline;
+	}
+
+	.brand {
+		font-weight: 700;
+	}
+
+	nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	.hero {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 3rem;
+		align-items: center;
+		padding-block: clamp(2rem, 6vw, 5rem);
+	}
+
+	.hero svg {
+		width: 100%;
+		height: auto;
+	}
+
+	.lead {
+		margin-block: 1.25rem 2rem;
+		max-width: 32ch;
+		font-size: 1.3rem;
+	}
+
+	.button {
+		display: inline-block;
+		padding: 0.75rem 1.5rem;
+		border-radius: 6px;
+		background: var(--green);
+		color: var(--paper);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		background: var(--barn);
+	}
+
+	.split {
+		display: grid;
+		gap: 1.5rem 3rem;
+		padding-block: clamp(3rem, 7vw, 5rem);
+	}
+
+	.split p {
+		max-width: 60ch;
+	}
+
+	ul {
+		display: grid;
+		gap: 2rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.contact {
+		background: var(--green);
+		color: var(--paper);
+	}
+
+	address {
+		font-size: 1.3rem;
+		font-style: normal;
+	}
+
+	footer {
+		padding-block: 1.5rem;
+		font-size: 1rem;
+	}
+
+	@media (min-width: 45rem) {
+		.split {
+			grid-template-columns: 1fr 2fr;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+</style>

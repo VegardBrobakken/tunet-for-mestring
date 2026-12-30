@@ -1,24 +1,25 @@
 <?php
-// Tests sign-up and /admin against a temporary copy with its own empty database: php test.php
+// Tests sign-up and /admin against a temporary copy with the server's folders and an
+// empty database: php test.php
 declare(strict_types=1);
 
 $dir = sys_get_temp_dir() . '/tunet-test-' . bin2hex(random_bytes(4));
-mkdir("$dir/www/admin", 0700, true);
+mkdir("$dir/public_html/default/admin", 0700, true);
 mkdir("$dir/private", 0700);
-copy(__DIR__ . '/public/medlem.php', "$dir/www/medlem.php");
+copy(__DIR__ . '/public/medlem.php', "$dir/public_html/default/medlem.php");
 foreach (glob(__DIR__ . '/public/admin/*') as $file) {
-	copy($file, "$dir/www/admin/" . basename($file));
+	copy($file, "$dir/public_html/default/admin/" . basename($file));
 }
 file_put_contents("$dir/private/config.php", "<?php return ['dsn' => 'sqlite:$dir/test.sqlite', 'user' => null, 'password' => null];");
-$setup = fn(string $email) => (string) shell_exec('php ' . escapeshellarg("$dir/www/admin/setup.php") . ' ' . escapeshellarg($email));
+$setup = fn(string $email) => (string) shell_exec('php ' . escapeshellarg("$dir/public_html/default/admin/setup.php") . ' ' . escapeshellarg($email));
 $password = trim(explode('): ', $setup('admin@example.no'))[1]);
 
 $port = random_int(20000, 40000);
-$server = proc_open(['php', '-S', "localhost:$port", '-t', "$dir/www"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
+$server = proc_open(['php', '-S', "localhost:$port", '-t', "$dir/public_html/default"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
 register_shutdown_function(function () use ($server, $dir) {
 	proc_terminate($server);
-	array_map('unlink', [...glob("$dir/www/admin/*"), "$dir/www/medlem.php", "$dir/private/config.php", ...glob("$dir/*.*"), "$dir/log"]);
-	array_map('rmdir', ["$dir/www/admin", "$dir/www", "$dir/private", $dir]);
+	array_map('unlink', [...glob("$dir/public_html/default/admin/*"), "$dir/public_html/default/medlem.php", "$dir/private/config.php", ...glob("$dir/*.*"), "$dir/log"]);
+	array_map('rmdir', ["$dir/public_html/default/admin", "$dir/public_html/default", "$dir/public_html", "$dir/private", $dir]);
 });
 for ($i = 0; $i < 50 && !@fsockopen('localhost', $port); $i++) {
 	usleep(100_000);

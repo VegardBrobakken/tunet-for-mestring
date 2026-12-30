@@ -11,7 +11,9 @@ function db(): PDO
 {
 	static $pdo;
 	if (!$pdo) {
-		$c = require dirname(__DIR__, 2) . '/private/config.php';
+		// The web folder is public_html/default/ on the server, so private/ is one level further up there.
+		$up = basename(dirname(__DIR__, 2)) === 'public_html' ? 3 : 2;
+		$c = require dirname(__DIR__, $up) . '/private/config.php';
 		$pdo = new PDO($c['dsn'], $c['user'], $c['password'], [
 			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

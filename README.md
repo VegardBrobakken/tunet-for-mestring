@@ -7,9 +7,9 @@ Astro site with a membership form and a small member list in PHP. Page content i
 - `npm run build`: builds everything to `dist/`
 - `php -S localhost:8000 -t dist`: the built site with form and `/admin/`
 - `php test.php`: tests sign-up and `/admin/` with a temporary database
-- Pushing to `main` builds the site and uploads `dist/` to `public_html/` at Domeneshop. It needs the
+- Pushing to `main` builds the site and uploads `dist/` to `public_html/default/` at Domeneshop. It needs the
   repository secrets `SFTP_USER` and `SFTP_PASSWORD`. Files removed from the project
-  must be deleted from `public_html/` by hand.
+  must be deleted from `public_html/default/` by hand.
 
 ## Members
 

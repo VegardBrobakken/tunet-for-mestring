@@ -1,5 +1,5 @@
 <?php
-// Copy to private/config.php, next to the published web folder. Never commit config.php.
+// Copy to private/config.php, outside the published web folder. Never commit config.php.
 return [
 	// Local testing:
 	'dsn' => 'sqlite:' . __DIR__ . '/local.sqlite',

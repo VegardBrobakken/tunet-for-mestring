@@ -34,20 +34,30 @@ const offers = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
+		<!-- Stops iPhones from turning the organisation number into a phone link -->
+		<meta name="format-detection" content="telephone=no" />
 		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
 		<title>{title}</title>
 	</head>
 	<body>
 		<a class="skip" href="#innhold">Hopp til innhold</a>
 
-		<header class="wrap">
-			<a class="brand" href={base}>{title}</a>
-			<nav aria-label="Hovedmeny">
-				<a href="#om">Om oss</a>
-				<a href="#tilbud">Tilbud</a>
-				<a href="#medlem">Bli medlem</a>
-				<a href="#kontakt">Kontakt</a>
-			</nav>
+		<header>
+			<div class="wrap">
+				<a class="brand" href={base}>{title}</a>
+				<button class="menu" popovertarget="meny" aria-label="Meny">
+					<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+						<path class="bars" d="M3 6h18M3 12h18M3 18h18" />
+						<path class="cross" d="M5 5l14 14M19 5L5 19" />
+					</svg>
+				</button>
+				<nav id="meny" popover aria-label="Hovedmeny">
+					<a href="#om">Om oss</a>
+					<a href="#tilbud">Tilbud</a>
+					<a href="#medlem">Bli medlem</a>
+					<a href="#kontakt">Kontakt</a>
+				</nav>
+			</div>
 		</header>
 
 		<main id="innhold">
@@ -58,11 +68,14 @@ const offers = [
 						En frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle
 						aldre.
 					</p>
-					<a class="button" href="#kontakt">Ta kontakt</a>
+					<div class="actions">
+						<a class="button" href="#kontakt">Ta kontakt</a>
+						<a class="button outline" href="#medlem">Bli medlem</a>
+					</div>
 				</div>
 				<!-- A "tun" seen from above: buildings around a shared yard -->
 				<svg viewBox="0 0 400 320" aria-hidden="true">
-					<rect width="400" height="320" rx="12" fill="var(--field)" />
+					<rect width="400" height="320" fill="var(--field)" />
 					<path d="M195 320C195 265 205 225 200 165" fill="none" stroke="var(--paper)" stroke-width="20" />
 					<ellipse cx="200" cy="160" rx="78" ry="54" fill="var(--paper)" />
 					<g stroke="var(--paper)" stroke-width="2">
@@ -158,16 +171,27 @@ const offers = [
 					<address>
 						[E-postadresse]<br />
 						[Telefonnummer]<br />
-						Snertingdalsvegen 1816, 2838 Snertingdal
+						Snertingdalsvegen 1816,<br />
+						2838 Snertingdal
 					</address>
 				</div>
 			</section>
 		</main>
 
 		<footer class="wrap">
-			<p>© {new Date().getFullYear()} {title} · Org.nr.&nbsp;937&nbsp;766&nbsp;556</p>
-			<p>Utviklet av <a href="https://brobakkensolutions.no/">Brobakken Solutions</a></p>
+			<p>© {new Date().getFullYear()} {title}</p>
+			<p>Org.nr. 937 766 556</p>
+			<p class="credit">Utviklet av <a href="https://brobakkensolutions.no/">Brobakken Solutions</a></p>
 		</footer>
+
+		<script>
+			// The menu is a native popover; it only needs help closing after a link is chosen
+			// or when the screen becomes wide enough to show the links in the header.
+			const menu = document.getElementById('meny')!;
+			const close = () => menu.hidePopover();
+			menu.addEventListener('click', close);
+			matchMedia('(min-width: 45rem)').addEventListener('change', close);
+		</script>
 	</body>
 </html>
 
@@ -249,17 +273,14 @@ const offers = [
 		background: var(--paper);
 	}
 
-	header {
+	header .wrap {
 		display: flex;
-		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
-		gap: 0.25rem 2rem;
-		padding-block: 1.25rem;
+		min-height: 5rem;
 	}
 
 	header a {
-		display: inline-block;
-		padding-block: 0.4rem;
 		text-decoration: none;
 	}
 
@@ -268,13 +289,28 @@ const offers = [
 	}
 
 	.brand {
+		padding-block: 0.4rem;
 		font-weight: 700;
 	}
 
+	.menu {
+		display: none;
+	}
+
 	nav {
+		position: static;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.25rem;
+		gap: 1.25rem;
+		width: auto;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--paper);
+		color: inherit;
+	}
+
+	nav a {
+		padding-block: 0.4rem;
 	}
 
 	.hero {
@@ -286,8 +322,10 @@ const offers = [
 	}
 
 	.hero svg {
+		display: block;
 		width: 100%;
 		height: auto;
+		border-radius: 12px;
 	}
 
 	.lead {
@@ -311,6 +349,23 @@ const offers = [
 		background: var(--barn);
 	}
 
+	.outline {
+		background: none;
+		box-shadow: inset 0 0 0 2px var(--green);
+		color: var(--green);
+	}
+
+	.outline:hover {
+		box-shadow: none;
+		color: var(--paper);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
 	button {
 		border: 0;
 		cursor: pointer;
@@ -318,7 +373,7 @@ const offers = [
 
 	button:disabled,
 	button:disabled:hover {
-		background: #5d6b66;
+		background: var(--green);
 		cursor: not-allowed;
 	}
 
@@ -416,10 +471,113 @@ const offers = [
 	footer {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
 		gap: 0.25rem 2rem;
 		padding-block: 1.5rem;
 		font-size: 1rem;
+	}
+
+	.credit {
+		margin-left: auto;
+	}
+
+	@media (max-width: 44.99rem) {
+		html {
+			scroll-padding-top: 3rem;
+		}
+
+		header {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			background: var(--paper);
+		}
+
+		header .wrap {
+			min-height: 4rem;
+		}
+
+		.menu {
+			display: grid;
+			place-items: center;
+			width: 3rem;
+			height: 3rem;
+			margin-right: -0.6rem;
+			padding: 0;
+			background: none;
+			color: inherit;
+		}
+
+		.menu path {
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.5;
+			stroke-linecap: round;
+		}
+
+		header:has(:popover-open) .bars,
+		header:not(:has(:popover-open)) .cross {
+			display: none;
+		}
+
+		nav {
+			position: fixed;
+			inset: 4rem 0 auto;
+			width: 100%;
+			padding: 0 1.25rem 1.5rem;
+		}
+
+		nav:not(:popover-open) {
+			display: none;
+		}
+
+		nav:popover-open {
+			display: grid;
+			gap: 0;
+		}
+
+		nav::backdrop {
+			top: 4rem;
+			background: rgb(27 38 35 / 0.45);
+		}
+
+		nav a {
+			padding-block: 0.8rem;
+			border-top: 1px solid rgb(31 61 54 / 0.2);
+			font-size: 1.3rem;
+			font-weight: 600;
+		}
+
+		.hero {
+			gap: 2.5rem;
+			padding-block: 1.5rem 0;
+		}
+
+		.hero h1 {
+			font-size: clamp(2.75rem, 14vw, 4.25rem);
+		}
+
+		.lead {
+			margin-block: 1rem 1.5rem;
+		}
+
+		.hero svg {
+			width: calc(100% + 2.5rem);
+			margin-inline: -1.25rem;
+			border-radius: 0;
+		}
+
+		.button {
+			width: 100%;
+			text-align: center;
+		}
+
+		footer {
+			display: grid;
+		}
+
+		.credit {
+			margin: 0.75rem 0 0;
+		}
 	}
 
 	@media (min-width: 45rem) {

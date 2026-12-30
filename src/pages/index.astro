@@ -165,7 +165,8 @@ const offers = [
 		</main>
 
 		<footer class="wrap">
-			<p>© {new Date().getFullYear()} {title} · Org.nr. 937 766 556</p>
+			<p>© {new Date().getFullYear()} {title} · Org.nr.&nbsp;937&nbsp;766&nbsp;556</p>
+			<p>Utviklet av <a href="https://brobakkensolutions.no/">Brobakken Solutions</a></p>
 		</footer>
 	</body>
 </html>
@@ -413,6 +414,10 @@ const offers = [
 	}
 
 	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 2rem;
 		padding-block: 1.5rem;
 		font-size: 1rem;
 	}

@@ -95,16 +95,40 @@ const offers = [
 				</div>
 			</section>
 
-			<section id="tilbud" class="wrap split">
-				<h2>Tilbud</h2>
-				<ul>
-					{offers.map(({ name, text }) => (
-						<li>
-							<h3>{name}</h3>
-							<p>{text}</p>
-						</li>
-					))}
-				</ul>
+			<section id="tilbud">
+				<div class="wrap">
+					<h2>Tilbud</h2>
+					<ul role="list">
+						{offers.map(({ name, text }, i) => (
+							<li>
+								{i === 0 && (
+									<svg viewBox="0 0 560 360" aria-hidden="true">
+										<rect width="560" height="360" fill="var(--paper)" />
+										<path fill="#d3dec8" d="M0 190C110 120 230 130 330 175S490 170 560 135V360H0Z" />
+										<path fill="#8ba888" d="M0 262C150 205 330 225 560 238V360H0Z" />
+										<g fill="var(--green)">
+											<path d="M83 200h6v50h-6zM121 215h5v32h-5z" />
+											<circle cx="86" cy="186" r="31" />
+											<circle cx="123" cy="207" r="20" />
+										</g>
+										<path fill="var(--barn)" d="M190 168h176v78H190z" />
+										<path fill="var(--green)" d="M176 172l26-54h152l26 54z" />
+										<g fill="var(--paper)">
+											<path d="M210 190h20v20h-20zM326 190h20v20h-20zM252 186h52v60h-52z" />
+										</g>
+										<path fill="var(--barn)" d="M256 190h20v56h-20zM280 190h20v56h-20z" />
+										<path fill="var(--green)" d="M432 200h54v48h-54z" />
+										<path fill="var(--barn)" d="M422 203l37-34 37 34z" />
+										<path fill="var(--paper)" d="M452 218h14v30h-14z" />
+										<path fill="var(--green)" d="M0 318C190 272 370 300 560 282V360H0Z" />
+									</svg>
+								)}
+								<h3>{name}</h3>
+								<p>{text}</p>
+							</li>
+						))}
+					</ul>
+				</div>
 			</section>
 
 			<section id="medlem" class="wrap split">
@@ -337,11 +361,45 @@ const offers = [
 		gap: 1rem;
 	}
 
-	ul {
+	#tilbud {
+		padding-block: clamp(3rem, 7vw, 6rem);
+		background: var(--field);
+	}
+
+	#tilbud h2 {
+		margin-bottom: 2rem;
+		font-size: clamp(2.5rem, 5vw, 3.5rem);
+	}
+
+	#tilbud ul {
 		display: grid;
-		gap: 2rem;
 		padding: 0;
 		list-style: none;
+	}
+
+	#tilbud li {
+		padding-block: 1.5rem;
+		border-top: 1px solid rgb(31 61 54 / 0.35);
+	}
+
+	/* The first offer is the main one: picture and larger text */
+	#tilbud li:first-child {
+		padding-top: 0;
+		border: 0;
+		font-size: 1.3rem;
+	}
+
+	#tilbud li:first-child h3 {
+		font-size: 2rem;
+		letter-spacing: -0.02em;
+	}
+
+	#tilbud svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-bottom: 1.5rem;
+		border-radius: 12px;
 	}
 
 	.contact {
@@ -362,6 +420,17 @@ const offers = [
 	@media (min-width: 45rem) {
 		.split {
 			grid-template-columns: 1fr 2fr;
+		}
+	}
+
+	@media (min-width: 55rem) {
+		#tilbud ul {
+			grid-template-columns: 7fr 5fr;
+			column-gap: 4rem;
+		}
+
+		#tilbud li:first-child {
+			grid-row: 1 / span 4;
 		}
 	}
 

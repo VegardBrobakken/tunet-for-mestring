@@ -6,6 +6,10 @@ const title = 'Tunet for Mestring';
 const description = 
 	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
+// Address that receives the sign-up form as a POST with name, email and phone.
+// While it is empty, the form is shown but cannot be sent.
+const signupUrl = '';
+
 const offers = [
 	{ name: 'Natur og dyr', text: 'Aktiviteter knyttet til natur og dyr, for alle aldersgrupper.' },
 	{
@@ -41,6 +45,7 @@ const offers = [
 			<nav aria-label="Hovedmeny">
 				<a href="#om">Om oss</a>
 				<a href="#tilbud">Tilbud</a>
+				<a href="#medlem">Bli medlem</a>
 				<a href="#kontakt">Kontakt</a>
 			</nav>
 		</header>
@@ -100,6 +105,26 @@ const offers = [
 						</li>
 					))}
 				</ul>
+			</section>
+
+			<section id="medlem" class="wrap split">
+				<h2>Bli medlem</h2>
+				<form method="post" action={signupUrl || undefined}>
+					<label>
+						Navn
+						<input name="name" autocomplete="name" maxlength="100" required />
+					</label>
+					<label>
+						E-post
+						<input name="email" type="email" autocomplete="email" maxlength="254" required />
+					</label>
+					<label>
+						Telefon (valgfritt)
+						<input name="phone" type="tel" autocomplete="tel" maxlength="20" />
+					</label>
+					<p>Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.</p>
+					<button class="button" disabled={!signupUrl}>Meld deg inn</button>
+				</form>
 			</section>
 
 			<section id="kontakt" class="contact">
@@ -223,7 +248,8 @@ const offers = [
 
 	nav {
 		display: flex;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
 	}
 
 	.hero {
@@ -251,12 +277,49 @@ const offers = [
 		border-radius: 6px;
 		background: var(--green);
 		color: var(--paper);
+		font: inherit;
 		font-weight: 600;
 		text-decoration: none;
 	}
 
 	.button:hover {
 		background: var(--barn);
+	}
+
+	button {
+		border: 0;
+		cursor: pointer;
+	}
+
+	button:disabled,
+	button:disabled:hover {
+		background: #5d6b66;
+		cursor: not-allowed;
+	}
+
+	form {
+		display: grid;
+		gap: 1.25rem;
+		justify-items: start;
+		max-width: 28rem;
+	}
+
+	label {
+		display: grid;
+		gap: 0.35rem;
+		width: 100%;
+		font-weight: 600;
+	}
+
+	input {
+		width: 100%;
+		padding: 0.65rem 0.8rem;
+		border: 1px solid #5d6b66;
+		border-radius: 6px;
+		background: #fff;
+		color: inherit;
+		font: inherit;
+		font-weight: 400;
 	}
 
 	.split {

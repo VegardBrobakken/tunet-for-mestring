@@ -1,12 +1,11 @@
 ---
 // Facts come from Brønnøysundregistrene (org.nr. 937 766 556).
-// Text in [brackets] is placeholder content and must be replaced before launch.
 const base = import.meta.env.BASE_URL;
 const title = 'Tunet for Mestring';
 const description = 
 	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
-const vippsNumber = '[Vippsnummer]';
+const vippsNumber = '146374';
 // Payment link from portal.vippsmobilepay.com. The Vipps button does nothing until this is set.
 const vippsLink: string | undefined = undefined;
 
@@ -78,18 +77,20 @@ const offers = [
 				<img src={`${base}tunetformestring-logo-square.jpg`} alt="" width="1488" height="1488" />
 			</section>
 
-			<section id="om" class="wrap split">
-				<h2>Om oss</h2>
-				<div class="text">
-					<p>
-						Tunet for Mestring ble stiftet i 2026 og holder til i Snertingdal i Gjøvik kommune. Vi vil
-						skape aktiviteter på tvers av generasjoner, bidra til lokal tilhørighet og forebygge
-						ensomhet og utenforskap.
-					</p>
-					<p>
-						Foreningen er registrert i Frivillighetsregisteret og deltar i Grasrotandelen. Spiller du
-						hos Norsk Tipping, kan du velge oss som din grasrotmottaker.
-					</p>
+			<section id="om">
+				<div class="wrap split">
+					<h2>Om oss</h2>
+					<div class="text">
+						<p>
+							Tunet for Mestring ble stiftet i 2026 og holder til i Snertingdal i Gjøvik kommune. Vi vil
+							skape aktiviteter på tvers av generasjoner, bidra til lokal tilhørighet og forebygge
+							ensomhet og utenforskap.
+						</p>
+						<p>
+							Foreningen er registrert i Frivillighetsregisteret og deltar i Grasrotandelen. Spiller du
+							hos Norsk Tipping, kan du velge oss som din grasrotmottaker.
+						</p>
+					</div>
 				</div>
 			</section>
 
@@ -101,8 +102,8 @@ const offers = [
 							<li>
 								{i === 0 && (
 									<svg viewBox="0 0 560 360" aria-hidden="true">
-										<rect width="560" height="360" fill="var(--paper)" />
-										<path fill="#d3dec8" d="M0 190C110 120 230 130 330 175S490 170 560 135V360H0Z" />
+										<rect width="560" height="360" fill="#d3dec8" />
+										<path fill="var(--field)" d="M0 190C110 120 230 130 330 175S490 170 560 135V360H0Z" />
 										<path fill="#8ba888" d="M0 262C150 205 330 225 560 238V360H0Z" />
 										<g fill="var(--green)">
 											<path d="M83 200h6v50h-6zM121 215h5v32h-5z" />
@@ -129,45 +130,50 @@ const offers = [
 				</div>
 			</section>
 
-			<section id="medlem" class="wrap split">
-				<h2>Bli medlem</h2>
-				<div>
-					<!-- medlem.php sends people back to one of these messages -->
-					<p id="takk" class="message" role="status">
-						Takk, vi har mottatt innmeldingen! Betal 50 kr med Vipps til {vippsNumber}, og skriv navnet
-						ditt i meldingen. Har du allerede betalt for i år, trenger du ikke betale igjen.
-					</p>
-					<p id="feil" class="message" role="alert">
-						Innmeldingen ble ikke sendt. Sjekk feltene og prøv igjen, eller ta kontakt med oss.
-					</p>
-					<form method="post" action={`${base}medlem.php`}>
-						<p>Medlemskap koster 50 kr per år. Du betaler med Vipps etter at du har meldt deg inn.</p>
-						<label>
-							Navn
-							<input name="name" autocomplete="name" maxlength="100" required />
-						</label>
-						<label>
-							E-post
-							<input name="email" type="email" autocomplete="email" maxlength="254" required />
-						</label>
-						<label>
-							Telefon (valgfritt)
-							<input name="phone" type="tel" autocomplete="tel" maxlength="20" />
-						</label>
-						<label>
-							Adresse med postnummer og sted
-							<input name="address" maxlength="200" required />
-						</label>
-						<label class="trap" aria-hidden="true">
-							La dette feltet stå tomt
-							<input name="website" tabindex="-1" autocomplete="off" />
-						</label>
-						<p>
-							Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.
-							Les <a href={`${base}personvern/`}>personvernerklæringen</a>.
+			<section id="medlem">
+				<div class="wrap split">
+					<div class="text">
+						<h2>Bli medlem</h2>
+						<p><strong class="number">50 kr</strong> per år</p>
+						<p>Du betaler med Vipps etter at du har meldt deg inn.</p>
+					</div>
+					<div>
+						<!-- medlem.php sends people back to one of these messages -->
+						<p id="takk" class="message" role="status">
+							Takk, vi har mottatt innmeldingen! Betal 50 kr med Vipps til {vippsNumber}, og skriv navnet
+							ditt i meldingen. Har du allerede betalt for i år, trenger du ikke betale igjen.
 						</p>
-						<button class="button">Meld deg inn</button>
-					</form>
+						<p id="feil" class="message" role="alert">
+							Innmeldingen ble ikke sendt. Sjekk feltene og prøv igjen, eller ta kontakt med oss.
+						</p>
+						<form method="post" action={`${base}medlem.php`}>
+							<label>
+								Navn
+								<input name="name" autocomplete="name" maxlength="100" required />
+							</label>
+							<label>
+								E-post
+								<input name="email" type="email" autocomplete="email" maxlength="254" required />
+							</label>
+							<label>
+								Telefon (valgfritt)
+								<input name="phone" type="tel" autocomplete="tel" maxlength="20" />
+							</label>
+							<label>
+								Adresse
+								<input name="address" maxlength="200" required />
+							</label>
+							<label class="trap" aria-hidden="true">
+								La dette feltet stå tomt
+								<input name="website" tabindex="-1" autocomplete="off" />
+							</label>
+							<p>
+								Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.
+								Les <a href={`${base}personvern/`}>personvernerklæringen</a>.
+							</p>
+							<button class="button">Meld deg inn</button>
+						</form>
+					</div>
 				</div>
 			</section>
 
@@ -187,10 +193,9 @@ const offers = [
 					</div>
 					<div id="kontakt" class="text">
 						<h2>Kontakt</h2>
-						<!-- Use <a href="tel:…"> once the real phone number is in place -->
 						<address>
 							<a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a><br />
-							[Telefonnummer]<br />
+							<a href="tel:+4799554490">995 54 490</a><br />
 							Snertingdalsvegen 1816,<br />
 							2838 Snertingdal
 						</address>
@@ -344,6 +349,9 @@ const offers = [
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 		gap: 3rem;
 		align-items: center;
+		align-content: center;
+		/* Fills the screen below the header; svh leaves room for the phone's address bar */
+		min-height: calc(100svh - 5rem);
 		padding-block: clamp(2rem, 6vw, 5rem);
 	}
 
@@ -375,7 +383,7 @@ const offers = [
 	}
 
 	.button:hover {
-		background: var(--barn);
+		background: #2d544a;
 	}
 
 	.outline {
@@ -385,8 +393,7 @@ const offers = [
 	}
 
 	.outline:hover {
-		box-shadow: none;
-		color: var(--paper);
+		background: rgb(31 61 54 / 0.08);
 	}
 
 	.actions {
@@ -406,7 +413,7 @@ const offers = [
 		margin-bottom: 1.25rem;
 		padding: 0.8rem 1rem;
 		border-radius: 6px;
-		background: var(--field);
+		background: var(--paper);
 		scroll-margin-top: 10rem;
 	}
 
@@ -453,6 +460,12 @@ const offers = [
 		font-weight: 400;
 	}
 
+	input:focus-visible {
+		border-color: var(--green);
+		outline: 1px solid var(--green);
+		outline-offset: 0;
+	}
+
 	.split {
 		display: grid;
 		gap: 1.5rem 3rem;
@@ -466,11 +479,16 @@ const offers = [
 	.text {
 		display: grid;
 		gap: 1rem;
+		align-content: start;
+	}
+
+	#om,
+	#medlem {
+		background: var(--field);
 	}
 
 	#tilbud {
 		padding-block: clamp(3rem, 7vw, 6rem);
-		background: var(--field);
 	}
 
 	#tilbud h2 {
@@ -515,6 +533,12 @@ const offers = [
 		line-height: 1.2;
 	}
 
+	#medlem .number {
+		display: inline;
+		font-size: 2.5rem;
+		letter-spacing: -0.02em;
+	}
+
 	.contact {
 		background: var(--green);
 		color: var(--paper);
@@ -525,13 +549,16 @@ const offers = [
 	}
 
 	.contact .text {
-		align-content: start;
 		scroll-margin-top: 2rem;
 	}
 
 	.contact .button:not(:hover) {
 		background: #ff5b24;
 		color: #fff;
+	}
+
+	.contact .button:hover {
+		background: var(--barn);
 	}
 
 	.contact :focus-visible {
@@ -627,8 +654,13 @@ const offers = [
 		}
 
 		.hero {
-			gap: 2.5rem;
-			padding-block: 1.5rem 0;
+			min-height: calc(100svh - 4rem);
+			padding-block: 1.5rem;
+		}
+
+		/* The same logo is already in the sticky header right above */
+		.hero img {
+			display: none;
 		}
 
 		.hero h1 {

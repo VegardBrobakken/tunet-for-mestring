@@ -236,7 +236,7 @@ if ($form) {
 				<label>Navn <input name="name" maxlength="100" value="<?= e($form['name']) ?>" autocomplete="off" required /></label>
 				<label>E-post <input name="email" type="email" maxlength="254" value="<?= e($form['email']) ?>" autocomplete="off" required /></label>
 				<label>Telefon (valgfritt) <input name="phone" type="tel" maxlength="20" value="<?= e($form['phone']) ?>" autocomplete="off" /></label>
-				<label>Adresse med postnummer og sted (valgfritt) <input name="address" maxlength="200" value="<?= e($form['address']) ?>" autocomplete="off" /></label>
+				<label>Adresse <input name="address" maxlength="200" value="<?= e($form['address']) ?>" autocomplete="off" /></label>
 				<label>Innmeldt <input name="joined" type="date" value="<?= e($form['joined']) ?>" required /></label>
 				<label>Sist betalt kontingent, år (valgfritt) <input name="paid_year" type="number" min="2000" max="<?= $year + 1 ?>" value="<?= e($form['paid_year']) ?>" /></label>
 				<button name="action" value="save">Lagre</button>

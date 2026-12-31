@@ -121,6 +121,12 @@ input {
 	font-weight: 400;
 }
 
+input:focus-visible {
+	border-color: var(--green);
+	outline: 1px solid var(--green);
+	outline-offset: 0;
+}
+
 button,
 .button {
 	min-height: 2.9rem;

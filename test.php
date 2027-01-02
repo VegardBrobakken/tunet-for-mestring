@@ -91,10 +91,26 @@ check('address is stored', $one('SELECT address FROM members') === $ola['address
 $mail = fn() => (string) @file_get_contents("$dir/mail.txt");
 $cards = fn() => substr_count($mail(), 'Subject: Medlemskort');
 check('new member gets a card', $cards() === 1 && str_contains($mail(), 'To: ola@example.no'));
-preg_match('~Content-Type: text/html.*?\R\R(.*?)--~s', $mail(), $m);
-$html = base64_decode($m[1]);
-check('card shows name and address, escaped', str_contains($html, 'Ola &lt;b&gt;O&#039;Nordmann') && str_contains($html, 'Storgata 1 &lt;b&gt;, 0155 Oslo') && !str_contains($html, 'Ola <b>'));
-check('card shows the member number', str_contains($html, 'Medlemsnummer:</strong><br>' . $one('SELECT id FROM members') . '</p>'));
+preg_match('~filename="medlemskort.pdf".*?\R\R(.*?)--~s', $mail(), $m);
+$pdf = base64_decode($m[1]);
+$onCard = fn(string $pdf, string $text) => str_contains($pdf, '<' . bin2hex(mb_convert_encoding($text, 'Windows-1252', 'UTF-8')) . '>');
+check('card is a PDF of 85 x 55 mm', str_starts_with($pdf, '%PDF-') && str_contains($pdf, '/MediaBox [0 0 240.94 155.91]'));
+check('card shows name, address and member number', $onCard($pdf, $ola['name']) && $onCard($pdf, $ola['address']) && $onCard($pdf, (string) $one('SELECT id FROM members')));
+preg_match('~xref\n0 \d+\n(.*?)trailer.*startxref\n(\d+)~s', $pdf, $m);
+preg_match_all('/^(\d{10}) 00000 n/m', $m[1], $places);
+check('the PDF index is right', substr($pdf, (int) $m[2], 4) === 'xref' && count($places[1]) === 7
+	&& !array_filter($places[1], fn($place, $i) => !str_starts_with(substr($pdf, (int) $place), $i + 1 . ' 0 obj'), ARRAY_FILTER_USE_BOTH));
+require __DIR__ . '/public/admin/medlemskort.php';
+foreach (['Łukasz Żółć-Ødegård' => 'Lukasz Zólc-Ødegård', str_repeat('W', 100) => null] as $name => $expected) {
+	$pdf = card_pdf(['name' => $name, 'address' => str_repeat('Wergelands ', 18)], 99999);
+	preg_match_all('~/Regular ([\d.]+) Tf .*? ([\d.]+) Td <(\w+)>~', $pdf, $texts, PREG_SET_ORDER);
+	$fits = true;
+	foreach ($texts as [, $size, , $hex]) {
+		$fits = $fits && text_width(mb_convert_encoding(hex2bin($hex), 'UTF-8', 'Windows-1252'), (float) $size) <= CARD_TEXT_WIDTH;
+	}
+	// The last three texts are the contact details; the one before is the member number.
+	check('long text fits on the card: ' . mb_substr($name, 0, 20), $fits && $texts[count($texts) - 4][2] > $texts[count($texts) - 3][2] + 6 && (!$expected || $onCard($pdf, $expected)));
+}
 check('signing up twice gives the same answer', str_contains(request($visitor, 'medlem.php', $ola), '#takk'));
 check('signing up twice stores one member', (int) $one('SELECT COUNT(*) FROM members') === 1);
 check('signing up twice sends one card', $cards() === 1);

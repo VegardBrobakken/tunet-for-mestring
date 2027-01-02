@@ -34,9 +34,9 @@ Astro site with a membership form and a small member list in PHP. Page content i
 - **Never put test keys on the live server.** Going live needs keys from a production sales unit.
 - If someone pays but never comes back to the site, the money is only reserved until an administrator
   opens the member list. Vipps cancels reservations after 180 days.
-- "Støtt oss" does not use the API. It shows "Vipps nå" once `vippsLink` in `src/pages/index.astro` has the link
-  from the QR code for the Vippsnummer. On phones, the button opens the Vippsnummer in the real Vipps app, where
-  people choose the amount; computers show only the number. See gifts in portal.vippsmobilepay.com.
+- "Støtt oss" does not use the API. On phones, "Vipps nå" opens the real Vipps app, where people type the
+  Vippsnummer and the amount; computers show only the number. To open the Vippsnummer directly, set `vippsLink` in
+  `src/pages/index.astro` to the link from its QR code. See gifts in portal.vippsmobilepay.com.
 - A database from before Vipps needs the payments table before the keys are added. Run
   `php public/admin/setup.php`, or this in MySQL:
   `CREATE TABLE payments (reference VARCHAR(64) PRIMARY KEY, member_id INTEGER NOT NULL, amount INTEGER NOT NULL,

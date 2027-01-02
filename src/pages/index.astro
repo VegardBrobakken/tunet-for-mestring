@@ -6,9 +6,9 @@ const description =
 	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
 const vippsNumber = '146374';
-// The link inside the QR code for the Vippsnummer, from "Plakater og QR-kode" in portal.vippsmobilepay.com.
-// Opens the real Vipps app on a phone, where people choose the amount. The button is hidden until this is set.
-const vippsLink: string | undefined = undefined;
+// Only opens the Vipps app; people type the Vippsnummer themselves. Replace it with the link inside the QR code
+// for the donation Vippsnummer, from "Plakater og QR-kode" in portal.vippsmobilepay.com, to go straight to the amount.
+const vippsLink = 'vipps://';
 
 const offers = [
 	{ name: 'Natur og dyr', text: 'Aktiviteter knyttet til natur og dyr, for alle aldersgrupper.' },
@@ -148,10 +148,13 @@ const offers = [
 					</div>
 					<div>
 						<!-- medlem.php and betaling.php send people back to one of these messages -->
-						<p id="takk" class="message" role="status">
-							Takk, vi har mottatt innmeldingen! Betal 50 kr med Vipps til {vippsNumber}, og skriv navnet
-							ditt i meldingen. Har du allerede betalt for i år, trenger du ikke betale igjen.
-						</p>
+						<div id="takk" class="message" role="status">
+							<h3>Takk, vi har mottatt innmeldingen!</h3>
+							<p>Betal <strong>50 kr</strong> med Vipps til</p>
+							<p><strong class="number">{vippsNumber}</strong></p>
+							<p>Skriv navnet ditt i meldingen.</p>
+							<p class="note">Har du allerede betalt for i år, trenger du ikke betale igjen.</p>
+						</div>
 						<p id="betalt" class="message" role="status">
 							Takk, betalingen er mottatt! Du er nå medlem av Tunet for Mestring.
 						</p>
@@ -209,7 +212,7 @@ const offers = [
 							Vippsnummer
 							<strong class="number">{vippsNumber}</strong>
 						</p>
-						{vippsLink && <a class="button" href={vippsLink}>Vipps nå</a>}
+						<a class="button" href={vippsLink}>Vipps nå</a>
 					</div>
 					<div id="kontakt" class="text">
 						<h2>Kontakt</h2>
@@ -445,6 +448,36 @@ const offers = [
 	#avbrutt {
 		background: var(--barn);
 		color: var(--paper);
+	}
+
+	/* The member still has to pay, so this message is much larger than the others */
+	#takk {
+		max-width: 34rem;
+		padding: clamp(1.5rem, 5vw, 2.5rem);
+		border-radius: 12px;
+		background: var(--green);
+		color: var(--paper);
+		font-size: 1.3rem;
+	}
+
+	#takk:target {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	#takk h3 {
+		font-size: 1.75rem;
+		line-height: 1.2;
+	}
+
+	#medlem #takk .number {
+		display: block;
+		font-size: clamp(3.5rem, 16vw, 5rem);
+		line-height: 1;
+	}
+
+	#takk .note {
+		font-size: 1rem;
 	}
 
 	:is(#takk, #betalt, #venter):target ~ form {

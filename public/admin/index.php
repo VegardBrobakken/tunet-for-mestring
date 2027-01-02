@@ -1,7 +1,7 @@
 <?php
 // Member list for administrators. Accounts are made with setup.php.
 declare(strict_types=1);
-require __DIR__ . '/lib.php';
+require __DIR__ . '/vipps.php';
 
 // Without the last slash, the forms and styles on this page would point to the front page.
 if (preg_match('~^[^?]*/admin(\?|$)~', $_SERVER['REQUEST_URI'])) {
@@ -259,6 +259,7 @@ if ($form) {
 	exit;
 }
 
+settle_open();
 $members = q('SELECT * FROM members ORDER BY name')->fetchAll();
 $message = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);

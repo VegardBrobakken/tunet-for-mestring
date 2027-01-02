@@ -7,6 +7,7 @@ $dir = sys_get_temp_dir() . '/tunet-test-' . bin2hex(random_bytes(4));
 mkdir("$dir/public_html/default/admin", 0700, true);
 mkdir("$dir/private", 0700);
 copy(__DIR__ . '/public/medlem.php', "$dir/public_html/default/medlem.php");
+copy(__DIR__ . '/public/betaling.php', "$dir/public_html/default/betaling.php");
 foreach (glob(__DIR__ . '/public/admin/*') as $file) {
 	copy($file, "$dir/public_html/default/admin/" . basename($file));
 }
@@ -15,14 +16,44 @@ $setup = fn(string $email) => (string) shell_exec('php ' . escapeshellarg("$dir/
 $password = trim(explode('): ', $setup('admin@example.no'))[1]);
 
 $port = random_int(20000, 40000);
-$server = proc_open(['php', '-S', "localhost:$port", '-t', "$dir/public_html/default"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
-register_shutdown_function(function () use ($server, $dir) {
+// Without opcache, which could keep using the old config.php for two seconds after the test changes it.
+$server = proc_open(['php', '-d', 'opcache.enable=0', '-S', "localhost:$port", '-t', "$dir/public_html/default"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
+// A stand-in for Vipps. The test decides the payment's state, and each request is written to calls.
+mkdir("$dir/vipps", 0700);
+file_put_contents("$dir/vipps/index.php", <<<'PHP'
+<?php
+$path = $_SERVER['REQUEST_URI'];
+$body = json_decode(file_get_contents('php://input'), true);
+$key = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? '';
+file_put_contents(__DIR__ . '/calls', json_encode([$_SERVER['REQUEST_METHOD'], $path, $key, $body]) . "\n", FILE_APPEND);
+$state = trim(file_get_contents(__DIR__ . '/state'));
+if ($path === '/accesstoken/get') {
+	$ok = $_SERVER['HTTP_CLIENT_ID'] === 'id' && $_SERVER['HTTP_CLIENT_SECRET'] === 'secret';
+	$answer = ['access_token' => 'token'];
+} else {
+	$ok = $state !== 'DOWN' && $_SERVER['HTTP_AUTHORIZATION'] === 'Bearer token' && $_SERVER['HTTP_MERCHANT_SERIAL_NUMBER'] === '123456'
+		&& $_SERVER['HTTP_OCP_APIM_SUBSCRIPTION_KEY'] === 'key' && ($_SERVER['REQUEST_METHOD'] === 'GET' || ($key !== '' && strlen($key) <= 50));
+	$captured = $body['modificationAmount']['value'] ?? 0;
+	$answer = $path === '/epayment/v1/payments' ? ['redirectUrl' => 'https://vipps.example/pay', 'reference' => $body['reference']]
+		: ['state' => $state, 'aggregate' => ['capturedAmount' => ['value' => $captured], 'cancelledAmount' => ['value' => 0]]];
+}
+http_response_code($ok ? 200 : 500);
+echo json_encode($answer);
+PHP);
+$vippsPort = $port + 1;
+$vipps = proc_open(['php', '-S', "localhost:$vippsPort", "$dir/vipps/index.php"], [1 => ['file', "$dir/vipps/log", 'w'], 2 => ['file', "$dir/vipps/log", 'a']], $vippsPipes);
+register_shutdown_function(function () use ($server, $vipps, $dir) {
 	proc_terminate($server);
-	array_map('unlink', [...glob("$dir/public_html/default/admin/*"), "$dir/public_html/default/medlem.php", "$dir/private/config.php", ...glob("$dir/*.*"), "$dir/log"]);
+	proc_terminate($vipps);
+	array_map('unlink', glob("$dir/vipps/*"));
+	rmdir("$dir/vipps");
+	array_map('unlink', [...glob("$dir/public_html/default/admin/*"), "$dir/public_html/default/medlem.php", "$dir/public_html/default/betaling.php", "$dir/private/config.php", ...glob("$dir/*.*"), "$dir/log"]);
 	array_map('rmdir', ["$dir/public_html/default/admin", "$dir/public_html/default", "$dir/public_html", "$dir/private", $dir]);
 });
-for ($i = 0; $i < 50 && !@fsockopen('localhost', $port); $i++) {
-	usleep(100_000);
+foreach ([$port, $vippsPort] as $p) {
+	for ($i = 0; $i < 50 && !@fsockopen('localhost', $p); $i++) {
+		usleep(100_000);
+	}
 }
 
 $db = new PDO("sqlite:$dir/test.sqlite");
@@ -111,6 +142,44 @@ $sheet = simplexml_load_string($zip->getFromName('xl/worksheets/sheet1.xml'));
 $cells = array_map(fn($row) => (string) $row->c[0]->is->t, iterator_to_array($sheet->sheetData->row, false));
 check('export has the address', str_contains($zip->getFromName('xl/worksheets/sheet1.xml'), 'Nygata 2, 5003 Bergen'));
 check('export has every member as text', count($cells) === 4 && in_array('=1+1 Ås', $cells, true) && in_array($ola['name'], $cells, true));
+
+// Vipps
+file_put_contents("$dir/private/config.php", "<?php return ['dsn' => 'sqlite:$dir/test.sqlite', 'user' => null, 'password' => null, 'vipps' => [
+	'url' => 'http://localhost:$vippsPort', 'client_id' => 'id', 'client_secret' => 'secret', 'subscription_key' => 'key', 'msn' => '123456', 'site' => 'https://example.no/']];");
+$state = fn(string $state) => file_put_contents("$dir/vipps/state", $state);
+$calls = fn() => array_map(fn($line) => json_decode($line, true), file("$dir/vipps/calls"));
+$created = fn() => array_values(array_filter($calls(), fn($call) => $call[1] === '/epayment/v1/payments'));
+$captures = fn(string $ref) => count(array_filter($calls(), fn($call) => $call[1] === "/epayment/v1/payments/$ref/capture"));
+$db->exec('DELETE FROM attempts');
+$state('CREATED');
+$kari = ['name' => 'Kari'] + $ola;
+$paidYear = fn() => $one("SELECT paid_year FROM members WHERE name = 'Kari'");
+check('sign-up leads to Vipps', str_contains(request($visitor, 'medlem.php', $kari), 'Location: https://vipps.example/pay'));
+$sent = $created()[0][3];
+$ref = $sent['reference'];
+check('the fee is 50 kr', $sent['amount'] === ['currency' => 'NOK', 'value' => 5000]);
+check('the phone number is filled in at Vipps', $sent['customer'] === ['phoneNumber' => '4790000000']);
+check('Vipps sends people back to betaling.php', $sent['returnUrl'] === "https://example.no/betaling.php?ref=$ref");
+check('unanswered payment is waiting', str_contains(request($visitor, "betaling.php?ref=$ref"), '#venter') && !$paidYear());
+$state('ABORTED');
+check('cancelled payment does not pay', str_contains(request($visitor, "betaling.php?ref=$ref"), '#avbrutt') && !$paidYear());
+$state('AUTHORIZED');
+check('cancelled payment stays cancelled', str_contains(request($visitor, "betaling.php?ref=$ref"), '#avbrutt') && !$paidYear());
+request($visitor, 'medlem.php', $kari);
+$ref = $created()[1][3]['reference'];
+check('approved payment marks the member as paid', str_contains(request($visitor, "betaling.php?ref=$ref"), '#betalt') && $paidYear() == date('Y'));
+check('coming back twice collects once', str_contains(request($visitor, "betaling.php?ref=$ref"), '#betalt') && $captures($ref) === 1);
+
+foreach (['900 00 000' => '4790000000', '0047 90000000' => '4790000000', '(+46) 70-123 45 67' => '46701234567', '' => null, '123' => null, '701234567' => null] as $phone => $expected) {
+	request($visitor, 'medlem.php', ['name' => 'Nils', 'phone' => (string) $phone] + $ola);
+	check("phone number for Vipps: '$phone'", ($created()[count($created()) - 1][3]['customer']['phoneNumber'] ?? null) === $expected);
+}
+$nils = $created()[count($created()) - 1][3]['reference'];
+request($admin, 'admin/');
+check('opening the list collects payments from people who never came back', $captures($nils) === 1 && $one("SELECT paid_year FROM members WHERE name = 'Nils'") == date('Y'));
+check('unknown reference leads to the front page', str_contains(request($visitor, 'betaling.php?ref=medlem-finnes-ikke'), "Location: ./\r\n"));
+$state('DOWN');
+check('sign-up survives that Vipps is down', str_contains(request($visitor, 'medlem.php', ['name' => 'Siri'] + $ola), '#takk') && $one("SELECT COUNT(*) FROM members WHERE name = 'Siri'") == 1);
 
 $post($admin, ['action' => 'delete', 'id' => $id]);
 check('member is deleted', !$one("SELECT id FROM members WHERE id = $id"));

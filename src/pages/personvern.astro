@@ -1,5 +1,5 @@
 ---
-// Describes what medlem.php and admin/ store. Update it when they change.
+// Describes what medlem.php, betaling.php and admin/ store. Update it when they change.
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -34,6 +34,7 @@ const base = import.meta.env.BASE_URL;
 				<li>telefonnummer, hvis du oppgir det</li>
 				<li>datoen du meldte deg inn</li>
 				<li>hvilket år du sist betalte kontingent</li>
+				<li>beløp, tidspunkt, status og referanse for betalinger du starter på nettsiden</li>
 			</ul>
 			<p>
 				Vi får opplysningene fra deg når du melder deg inn. Navn, e-post og adresse må fylles ut for å
@@ -69,8 +70,10 @@ const base = import.meta.env.BASE_URL;
 				</li>
 			</ul>
 			<p>
-				Når du betaler med Vipps, behandler Vipps MobilePay opplysninger om betalingen etter sin egen
-				personvernerklæring. Vi får se navnet ditt, beløpet og meldingen du skriver.
+				Når du betaler medlemskapet på nettsiden og har oppgitt telefonnummer, sender vi nummeret til Vipps, så
+				det er fylt ut på betalingssiden. Når du betaler med Vipps, behandler Vipps MobilePay opplysninger om betalingen etter sin egen
+				personvernerklæring. I Vipps kan vi se opplysninger om betalingen, som navnet ditt, beløpet og en
+				eventuell melding.
 			</p>
 
 			<h2>Hvor lenge vi lagrer det</h2>
@@ -92,7 +95,7 @@ const base = import.meta.env.BASE_URL;
 				klage til <a href="https://www.datatilsynet.no/">Datatilsynet</a>. Ta gjerne kontakt med oss først.
 			</p>
 
-			<p>Sist oppdatert 31. desember 2026.</p>
+			<p>Sist oppdatert 2. januar 2027.</p>
 		</main>
 	</body>
 </html>

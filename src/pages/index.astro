@@ -6,7 +6,8 @@ const description =
 	'Frivillig forening i Snertingdal med aktiviteter knyttet til natur og dyr, for alle aldre.';
 
 const vippsNumber = '146374';
-// Payment link from portal.vippsmobilepay.com. The Vipps button does nothing until this is set.
+// The link inside the QR code for the Vippsnummer, from "Plakater og QR-kode" in portal.vippsmobilepay.com.
+// Opens the real Vipps app on a phone, where people choose the amount. The button is hidden until this is set.
 const vippsLink: string | undefined = undefined;
 
 const offers = [
@@ -24,6 +25,10 @@ const offers = [
 		text: 'Møteplass for å forebygge ensomhet, utenforskap og psykiske helseproblemer.',
 	},
 	{ name: 'Barn og ungdom', text: 'Tilbud som fremmer sosialisering og aktivisering for alle barn og ungdom, uavhengig av funksjonsevne.' },
+	{
+		name: 'Barnevern - avlastning',
+		text: 'Avlastning for barn og familier som får hjelp fra barnevernet, med trygge rammer og aktiviteter knyttet til natur og dyr.',
+	},
 ];
 ---
 
@@ -88,7 +93,8 @@ const offers = [
 						</p>
 						<p>
 							Foreningen er registrert i Frivillighetsregisteret og deltar i Grasrotandelen. Spiller du
-							hos Norsk Tipping, kan du velge oss som din grasrotmottaker.
+							hos Norsk Tipping, kan du velge oss som din grasrotmottaker
+							ved å <a href="https://www.norsk-tipping.no/grasrotandelen/finn-mottaker/browse?query=tunet+for+mestring">trykke her</a>.
 						</p>
 					</div>
 				</div>
@@ -135,13 +141,27 @@ const offers = [
 					<div class="text">
 						<h2>Bli medlem</h2>
 						<p><strong class="number">50 kr</strong> per år</p>
-						<p>Du betaler med Vipps etter at du har meldt deg inn.</p>
+						<p>
+							Du betaler med Vipps etter at du har meldt deg inn. Har du allerede betalt for i år, trenger du ikke
+							gjøre det igjen.
+						</p>
 					</div>
 					<div>
-						<!-- medlem.php sends people back to one of these messages -->
+						<!-- medlem.php and betaling.php send people back to one of these messages -->
 						<p id="takk" class="message" role="status">
 							Takk, vi har mottatt innmeldingen! Betal 50 kr med Vipps til {vippsNumber}, og skriv navnet
 							ditt i meldingen. Har du allerede betalt for i år, trenger du ikke betale igjen.
+						</p>
+						<p id="betalt" class="message" role="status">
+							Takk, betalingen er mottatt! Du er nå medlem av Tunet for Mestring.
+						</p>
+						<p id="venter" class="message" role="status">
+							Vi har mottatt innmeldingen, men Vipps har ikke bekreftet betalingen ennå. Har du godkjent
+							den i Vipps, trenger du ikke betale på nytt.
+						</p>
+						<p id="avbrutt" class="message" role="alert">
+							Vi har mottatt innmeldingen, men betalingen ble ikke fullført. Fyll ut skjemaet igjen for å
+							prøve på nytt, eller betal 50 kr med Vipps til {vippsNumber} og skriv navnet ditt i meldingen.
 						</p>
 						<p id="feil" class="message" role="alert">
 							Innmeldingen ble ikke sendt. Sjekk feltene og prøv igjen, eller ta kontakt med oss.
@@ -182,14 +202,14 @@ const offers = [
 					<div id="stott" class="text">
 						<h2>Støtt oss</h2>
 						<p>
-							Vil du gi et bidrag til foreningen? Trykk på knappen for å åpne Vipps, eller bruk
-							Vippsnummeret vårt i appen. Du velger selv beløpet.
+							Vil du gi et bidrag til foreningen? Bruk Vippsnummeret vårt i Vipps-appen. Du velger
+							selv beløpet.
 						</p>
 						<p>
 							Vippsnummer
 							<strong class="number">{vippsNumber}</strong>
 						</p>
-						<p><a class="button" href={vippsLink}>Vipps nå</a></p>
+						{vippsLink && <a class="button" href={vippsLink}>Vipps nå</a>}
 					</div>
 					<div id="kontakt" class="text">
 						<h2>Kontakt</h2>
@@ -421,12 +441,13 @@ const offers = [
 		display: block;
 	}
 
-	#feil {
+	#feil,
+	#avbrutt {
 		background: var(--barn);
 		color: var(--paper);
 	}
 
-	#takk:target ~ form {
+	:is(#takk, #betalt, #venter):target ~ form {
 		display: none;
 	}
 
@@ -489,6 +510,11 @@ const offers = [
 	#om,
 	#medlem {
 		background: var(--field);
+	}
+
+	#om a {
+		text-decoration-thickness: 2px;
+		text-decoration-skip-ink: none;
 	}
 
 	#tilbud {
@@ -559,6 +585,13 @@ const offers = [
 	.contact .button:not(:hover) {
 		background: #ff5b24;
 		color: #fff;
+	}
+
+	/* The link only works where the Vipps app is, so computers show just the number */
+	@media not (pointer: coarse) {
+		.contact .button {
+			display: none;
+		}
 	}
 
 	.contact .button:hover {
@@ -706,7 +739,12 @@ const offers = [
 		}
 
 		#tilbud li:first-child {
-			grid-row: 1 / span 4;
+			grid-row: 1 / span 5;
+		}
+
+		/* Keeps every other offer in the right column, however many there are */
+		#tilbud li:not(:first-child) {
+			grid-column: 2;
 		}
 	}
 

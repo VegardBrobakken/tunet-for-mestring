@@ -6,7 +6,7 @@ Astro site with a membership form and a small member list in PHP. Page content i
 - `npm run dev`: the page only, at http://localhost:4321 (the form needs PHP)
 - `npm run build`: builds everything to `dist/`
 - `php -S localhost:8000 -t dist`: the built site with form and `/admin/`
-- `php test.php`: tests sign-up and `/admin/` with a temporary database
+- `php test.php`: tests sign-up, payments and `/admin/` with a temporary database and a stand-in for Vipps
 - Pushing to `main` builds the site and uploads `dist/` to `public_html/default/` at Domeneshop. It needs the
   repository secrets `SFTP_USER` and `SFTP_PASSWORD`. Files removed from the project
   must be deleted from `public_html/default/` by hand.
@@ -22,8 +22,30 @@ Astro site with a membership form and a small member list in PHP. Page content i
   before the new version is published:
   `ALTER TABLE members ADD address VARCHAR(200) NOT NULL DEFAULT '';`
 - The fee is written in the "Bli medlem" section of `src/pages/index.astro`.
-- `vippsNumber` and `vippsLink` are set at the top of the same file. "Vipps nå" does nothing until
-  `vippsLink` is filled in with the payment link from portal.vippsmobilepay.com.
+- `vippsNumber` is set at the top of the same file.
+
+## Vipps
+
+- `public/medlem.php` starts the 50 kr fee (`FEE`). Vipps sends people back to `betaling.php`, which collects the money and marks the member as paid.
+  The calls to Vipps are in `public/admin/vipps.php`.
+- Fill in the `vipps` part of `private/config.php`, see `config.example.php`. Without it, members are asked
+  to pay to the Vippsnummer by hand. That is how it works until Payment Integration is approved by Vipps.
+  Rename `vipps` to `vipps_off` to turn the payments off without removing the keys.
+- **Never put test keys on the live server.** Going live needs keys from a production sales unit.
+- If someone pays but never comes back to the site, the money is only reserved until an administrator
+  opens the member list. Vipps cancels reservations after 180 days.
+- "Støtt oss" does not use the API. It shows "Vipps nå" once `vippsLink` in `src/pages/index.astro` has the link
+  from the QR code for the Vippsnummer. On phones, the button opens the Vippsnummer in the real Vipps app, where
+  people choose the amount; computers show only the number. See gifts in portal.vippsmobilepay.com.
+- A database from before Vipps needs the payments table before the keys are added. Run
+  `php public/admin/setup.php`, or this in MySQL:
+  `CREATE TABLE payments (reference VARCHAR(64) PRIMARY KEY, member_id INTEGER NOT NULL, amount INTEGER NOT NULL,
+  status VARCHAR(10) NOT NULL, created INTEGER NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_danish_ci;`
+
+To test on this machine, build the site, start the PHP server and pay with a test user in the Vipps MT app.
+Vipps only accepts an https `site`, so it cannot send you back to localhost. Either open
+`http://localhost:8000/admin/` after paying, which settles the payment, or copy `betaling.php?ref=...` from
+the address Vipps sends you to and open it on `http://localhost:8000/`.
 
 ## Before the form opens
 

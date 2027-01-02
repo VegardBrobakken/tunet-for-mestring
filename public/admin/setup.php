@@ -28,6 +28,14 @@ q("CREATE TABLE IF NOT EXISTS admins (
 	email VARCHAR(254) NOT NULL UNIQUE,
 	password VARCHAR(255) NOT NULL
 ) $options");
+// One row for each Vipps payment of the membership fee. The amount is in øre.
+q("CREATE TABLE IF NOT EXISTS payments (
+	reference VARCHAR(64) PRIMARY KEY,
+	member_id INTEGER NOT NULL,
+	amount INTEGER NOT NULL,
+	status VARCHAR(10) NOT NULL,
+	created INTEGER NOT NULL
+) $options");
 q("CREATE TABLE IF NOT EXISTS attempts (who CHAR(64) NOT NULL, at INTEGER NOT NULL) $options");
 
 $email = mb_strtolower(trim($argv[1] ?? ''));

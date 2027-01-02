@@ -7,13 +7,18 @@ if (PHP_SAPI !== 'cli') {
 	ini_set('display_errors', '0');
 }
 
+function config(): array
+{
+	// The web folder is public_html/default/ on the server, so private/ is one level further up there.
+	static $config;
+	return $config ??= require dirname(__DIR__, basename(dirname(__DIR__, 2)) === 'public_html' ? 3 : 2) . '/private/config.php';
+}
+
 function db(): PDO
 {
 	static $pdo;
 	if (!$pdo) {
-		// The web folder is public_html/default/ on the server, so private/ is one level further up there.
-		$up = basename(dirname(__DIR__, 2)) === 'public_html' ? 3 : 2;
-		$c = require dirname(__DIR__, $up) . '/private/config.php';
+		$c = config();
 		$pdo = new PDO($c['dsn'], $c['user'], $c['password'], [
 			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

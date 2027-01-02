@@ -17,7 +17,8 @@ $password = trim(explode('): ', $setup('admin@example.no'))[1]);
 
 $port = random_int(20000, 40000);
 // Without opcache, which could keep using the old config.php for two seconds after the test changes it.
-$server = proc_open(['php', '-d', 'opcache.enable=0', '-S', "localhost:$port", '-t', "$dir/public_html/default"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
+// Emails are written to mail.txt instead of being sent.
+$server = proc_open(['php', '-d', 'opcache.enable=0', '-d', "sendmail_path=sh -c 'cat >> $dir/mail.txt' sh", '-S', "localhost:$port", '-t', "$dir/public_html/default"], [1 => ['file', "$dir/log", 'w'], 2 => ['file', "$dir/log", 'a']], $pipes);
 // A stand-in for Vipps. The test decides the payment's state, and each request is written to calls.
 mkdir("$dir/vipps", 0700);
 file_put_contents("$dir/vipps/index.php", <<<'PHP'
@@ -87,17 +88,29 @@ $ola = ['name' => "Ola <b>O'Nordmann</b>", 'email' => 'Ola@Example.no', 'phone' 
 check('sign-up is accepted', str_contains(request($visitor, 'medlem.php', $ola), 'Location: ./#takk'));
 check('email is stored in lower case', $one('SELECT email FROM members') === 'ola@example.no');
 check('address is stored', $one('SELECT address FROM members') === $ola['address']);
+$mail = fn() => (string) @file_get_contents("$dir/mail.txt");
+$cards = fn() => substr_count($mail(), 'Subject: Medlemskort');
+check('new member gets a card', $cards() === 1 && str_contains($mail(), 'To: ola@example.no'));
+preg_match('~Content-Type: text/html.*?\R\R(.*?)--~s', $mail(), $m);
+$html = base64_decode($m[1]);
+check('card shows name and address, escaped', str_contains($html, 'Ola &lt;b&gt;O&#039;Nordmann') && str_contains($html, 'Storgata 1 &lt;b&gt;, 0155 Oslo') && !str_contains($html, 'Ola <b>'));
+check('card shows the member number', str_contains($html, 'Medlemsnummer:</strong><br>' . $one('SELECT id FROM members') . '</p>'));
 check('signing up twice gives the same answer', str_contains(request($visitor, 'medlem.php', $ola), '#takk'));
 check('signing up twice stores one member', (int) $one('SELECT COUNT(*) FROM members') === 1);
+check('signing up twice sends one card', $cards() === 1);
 check('two people can share an email', str_contains(request($visitor, 'medlem.php', ['name' => 'Kari'] + $ola), '#takk') && (int) $one('SELECT COUNT(*) FROM members') === 2);
 foreach (['no name' => ['name' => ' '], 'bad email' => ['email' => 'ola'], 'bad phone' => ['phone' => 'ring meg'], 'no address' => ['address' => ' '], 'long address' => ['address' => str_repeat('x', 201)], 'array as name' => ['name' => ['x']], 'bot field' => ['website' => 'x', 'name' => 'Bot']] as $what => $change) {
 	check("rejected: $what", str_contains(request($visitor, 'medlem.php', $change + $ola), '#feil'));
 }
 check('rejected sign-ups are not stored', (int) $one('SELECT COUNT(*) FROM members') === 2);
+check('rejected sign-ups get no card', $cards() === 2);
+request($visitor, 'medlem.php', ['name' => 'Masse www.spam.example', 'email' => 'offer@example.no'] + $ola);
+check('no card with a link in it', $cards() === 2);
 for ($i = 0; $i < 20; $i++) {
 	$last = request($visitor, 'medlem.php', ['name' => "Masse $i"] + $ola);
 }
 check('mass sign-up is stopped', str_contains($last, '#feil'));
+check('one address gets at most 5 cards', $cards() === 5);
 $db->exec("DELETE FROM members WHERE name LIKE 'Masse%'");
 
 // Login
@@ -114,6 +127,7 @@ $login = $post($admin, ['action' => 'login', 'email' => 'Admin@example.no', 'pas
 check('right password logs in', str_contains($login, '303') && str_contains($login, 'HttpOnly') && str_contains($login, 'SameSite=Strict'));
 $list = request($admin, 'admin/');
 check('list shows members, escaped', str_contains($list, 'ola@example.no') && str_contains($list, 'Ola &lt;b&gt;') && !str_contains($list, 'Ola <b>'));
+check('list shows the member number', str_contains($list, '<td class="number">' . $one("SELECT id FROM members WHERE name = 'Kari'") . '</td>'));
 check('list shows address, escaped', str_contains($list, 'Storgata 1 &lt;b&gt;, 0155 Oslo'));
 
 // Managing members
@@ -123,6 +137,8 @@ $per = ['action' => 'save', 'name' => 'Per Ås', 'email' => 'per@example.no', 'p
 $post($admin, $per);
 $id = (int) $one("SELECT id FROM members WHERE name = 'Per Ås'");
 check('member is added', $id > 0);
+preg_match_all('~<a href="\?id=(\d+)">~', request($admin, 'admin/'), $m);
+check('list has the newest members first', array_map('intval', $m[1]) === [2, 1, $id]);
 check('same member twice is refused', str_contains($post($admin, $per), 'finnes allerede'));
 check('impossible date is refused', str_contains($post($admin, ['id' => $id, 'joined' => '2026-02-31'] + $per), 'gyldig innmeldingsdato'));
 $post($admin, ['id' => $id, 'name' => 'Per Å. Ås', 'phone' => '=1+1'] + $per);
@@ -139,8 +155,9 @@ file_put_contents("$dir/export.xlsx", $xlsx);
 $zip = new ZipArchive();
 check('export is a valid zip', $zip->open("$dir/export.xlsx", ZipArchive::CHECKCONS) === true);
 $sheet = simplexml_load_string($zip->getFromName('xl/worksheets/sheet1.xml'));
-$cells = array_map(fn($row) => (string) $row->c[0]->is->t, iterator_to_array($sheet->sheetData->row, false));
+$cells = array_map(fn($row) => (string) $row->c[1]->is->t, iterator_to_array($sheet->sheetData->row, false));
 check('export has the address', str_contains($zip->getFromName('xl/worksheets/sheet1.xml'), 'Nygata 2, 5003 Bergen'));
+check('export has the member number', (string) $sheet->sheetData->row[1]->c[0]->is->t === (string) $one('SELECT id FROM members ORDER BY name LIMIT 1'));
 check('export has every member as text', count($cells) === 4 && in_array('=1+1 Ås', $cells, true) && in_array($ola['name'], $cells, true));
 
 // Vipps

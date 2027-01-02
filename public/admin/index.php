@@ -75,7 +75,7 @@ function send_xlsx(array $rows): never
 	$zip->addFromString('_rels/.rels', "$xml<Relationships xmlns=\"$packageRel\"><Relationship Id=\"rId1\" Type=\"$rel/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
 	$zip->addFromString('xl/workbook.xml', "$xml<workbook xmlns=\"$main\" xmlns:r=\"$rel\"><sheets><sheet name=\"Medlemmer\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
 	$zip->addFromString('xl/_rels/workbook.xml.rels', "$xml<Relationships xmlns=\"$packageRel\"><Relationship Id=\"rId1\" Type=\"$rel/worksheet\" Target=\"worksheets/sheet1.xml\"/></Relationships>");
-	$zip->addFromString('xl/worksheets/sheet1.xml', "$xml<worksheet xmlns=\"$main\"><cols><col min=\"1\" max=\"6\" width=\"28\" customWidth=\"1\"/></cols><sheetData>$sheet</sheetData></worksheet>");
+	$zip->addFromString('xl/worksheets/sheet1.xml', "$xml<worksheet xmlns=\"$main\"><cols><col min=\"1\" max=\"7\" width=\"28\" customWidth=\"1\"/></cols><sheetData>$sheet</sheetData></worksheet>");
 	$zip->close();
 	$content = file_get_contents($file);
 	unlink($file);
@@ -210,8 +210,8 @@ if ($action === 'logout') {
 		$error = 'Et medlem med samme navn og e-post finnes allerede.';
 	}
 } elseif (isset($_GET['export'])) {
-	$rows = [['Navn', 'E-post', 'Telefon', 'Adresse', 'Innmeldt', 'Sist betalt kontingent']];
-	foreach (q('SELECT name, email, phone, address, joined, paid_year FROM members ORDER BY name') as $member) {
+	$rows = [['Medlemsnummer', 'Navn', 'E-post', 'Telefon', 'Adresse', 'Innmeldt', 'Sist betalt kontingent']];
+	foreach (q('SELECT id, name, email, phone, address, joined, paid_year FROM members ORDER BY name') as $member) {
 		$rows[] = array_values($member);
 	}
 	send_xlsx($rows);
@@ -229,6 +229,7 @@ if ($form) {
 
 			<p><a href="./">Tilbake til listen</a></p>
 			<h1><?= $id ? 'Endre medlem' : 'Nytt medlem' ?></h1>
+			<?php if ($id): ?><p>Medlemsnummer <?= $id ?></p><?php endif ?>
 			<?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
 			<form method="post" action="./">
 				<?= csrf() ?>
@@ -260,7 +261,7 @@ if ($form) {
 }
 
 settle_open();
-$members = q('SELECT * FROM members ORDER BY name')->fetchAll();
+$members = q('SELECT * FROM members ORDER BY joined DESC, id DESC')->fetchAll();
 $message = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 page_start('Medlemmer');
@@ -287,16 +288,21 @@ page_start('Medlemmer');
 			<?php else: ?>
 			<table>
 				<thead>
-					<tr><th>Navn</th><th>E-post</th><th>Telefon</th><th>Adresse</th><th>Innmeldt</th><th>Kontingent <?= $year ?></th></tr>
+					<tr>
+						<?php foreach (['Nr.', 'Navn', 'E-post', 'Telefon', 'Adresse', 'Innmeldt', "Kontingent $year"] as $column): ?>
+						<th<?= $column === 'Innmeldt' ? ' aria-sort="descending"' : '' ?>><button type="button"><?= $column ?></button></th>
+						<?php endforeach ?>
+					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ($members as $member): ?>
 					<tr>
+						<td class="number"><?= (int) $member['id'] ?></td>
 						<td><a href="?id=<?= (int) $member['id'] ?>"><?= e($member['name']) ?></a></td>
 						<td><?= e($member['email']) ?></td>
-						<td><?= e($member['phone']) ?></td>
+						<td class="phone"><?= e($member['phone']) ?></td>
 						<td><?= e($member['address']) ?></td>
-						<td><?= e(date('d.m.Y', strtotime($member['joined']))) ?></td>
+						<td class="date" data-sort="<?= e($member['joined']) ?>"><?= e(date('d.m.Y', strtotime($member['joined']))) ?></td>
 						<td>
 							<?php if ((int) $member['paid_year'] >= $year): ?>
 							Betalt

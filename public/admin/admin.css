@@ -7,6 +7,11 @@
 	--line: rgb(31 61 54 / 0.2);
 }
 
+/* Keeps what has focus from being hidden behind the sticky table header */
+html {
+	scroll-padding-top: 4rem;
+}
+
 * {
 	box-sizing: border-box;
 }
@@ -30,7 +35,8 @@ a {
 
 header,
 main {
-	width: min(100% - 2.5rem, 68rem);
+	/* Side margins grow with the screen; phones and tablets need the space for the list */
+	width: min(100% - 2 * clamp(1.25rem, 8vw - 3rem, 6rem), 110rem);
 	margin-inline: auto;
 }
 
@@ -196,8 +202,45 @@ td {
 	overflow-wrap: anywhere;
 }
 
-td:first-child {
+th,
+.number,
+.phone,
+.date {
+	white-space: nowrap;
+}
+
+th {
+	position: sticky;
+	top: 0;
+	/* A shadow instead of a border, because borders in a collapsed table do not stick */
+	border: 0;
+	background: var(--paper);
+	box-shadow: inset 0 -1px var(--line);
+	cursor: pointer;
+}
+
+th button {
+	position: relative;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+}
+
+th[aria-sort] button::after {
+	position: absolute;
+	left: 100%;
+	content: '↑' / '';
+}
+
+th[aria-sort='descending'] button::after {
+	content: '↓' / '';
+}
+
+td a {
 	font-weight: 600;
+	overflow-wrap: break-word;
 }
 
 td form {
@@ -238,5 +281,9 @@ summary {
 
 	td:empty {
 		display: none;
+	}
+
+	.number::before {
+		content: 'Medlemsnr. ';
 	}
 }

@@ -14,6 +14,10 @@ Astro site with a membership form and a small member list in PHP. Page content i
 ## Members
 
 - `public/medlem.php` receives the form, `public/admin/` is the member list.
+- New members from the form get a membership card by email when they sign up, before they have paid. The card is
+  in `public/admin/medlemskort.php` and is sent with PHP's `mail()` from post@tunetformestring.no. Members added in
+  `/admin/` get no card. If a card cannot be sent, the sign-up still works and the PHP error log says "Card not sent".
+- The member number is the `id` column in `members`. The database assigns it, and it never changes.
 - Copy `config.example.php` to `private/config.php`, both here and on the server, where `private/` is
   next to `public_html/`.
 - `php public/admin/setup.php person@example.no` creates the tables and an administrator, and prints
@@ -51,5 +55,6 @@ the address Vipps sends you to and open it on `http://localhost:8000/`.
 - Test against their MySQL database; so far only SQLite has been tested.
 - Check that `REMOTE_ADDR` is the visitor's address. If it is a proxy, everyone shares one limit for
   sign-ups and login attempts.
+- Sign up with a real address and check that the card arrives and is not marked as spam.
 - Turn on forced https and set up the nightly backup.
 - Publish the privacy statement.

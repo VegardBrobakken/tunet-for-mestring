@@ -1,8 +1,9 @@
 <?php
-// Receives the "Bli medlem" form and sends the visitor on to Vipps to pay the fee.
+// Receives the "Bli medlem" form, emails new members their card and sends the visitor on to Vipps to pay the fee.
 // Without Vipps, the visitor gets a message on the front page about how to pay.
 declare(strict_types=1);
 require __DIR__ . '/admin/vipps.php';
+require __DIR__ . '/admin/medlemskort.php';
 
 const FEE = 50; // kroner; also written in src/pages/index.astro
 
@@ -25,18 +26,31 @@ try {
 	}
 	record_attempt($visitor);
 	// Someone already registered gets the same answer, so the form does not reveal who is a member.
-	add_member($member, date('Y-m-d'));
+	$new = add_member($member, date('Y-m-d'));
+	$id = (int) q('SELECT id FROM members WHERE email = ? AND name = ?', [$member['email'], $member['name']])->fetchColumn();
 } catch (Throwable $e) {
 	error_log('Sign-up failed: ' . $e->getMessage());
 	finish('feil');
 }
 
-// The member is stored by now, so problems with Vipps must not look like a failed sign-up.
+// The member is stored by now, so a card that cannot be sent must not look like a failed sign-up.
+try {
+	$receiver = 'card ' . $member['email'];
+	// Anyone can type in someone else's address, so the card must not be usable for sending spam.
+	$spam = preg_match('~://|www\.~i', $member['name'] . ' ' . $member['address']);
+	if ($new && !$spam && !throttled($receiver, 5)) {
+		record_attempt($receiver);
+		send_card($member, $id);
+	}
+} catch (Throwable $e) {
+	error_log('Card not sent: ' . $e->getMessage());
+}
+
+// For the same reason, problems with Vipps must not look like a failed sign-up.
 try {
 	if (empty(config()['vipps'])) {
 		finish('takk');
 	}
-	$id = (int) q('SELECT id FROM members WHERE email = ? AND name = ?', [$member['email'], $member['name']])->fetchColumn();
 	$address = start_payment(FEE, 'Medlemskap ' . date('Y'), $id, $member['phone']);
 } catch (Throwable $e) {
 	error_log('Payment not started: ' . $e->getMessage());

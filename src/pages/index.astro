@@ -8,6 +8,8 @@ const description =
 const vippsNumber = '146374';
 // The link inside the QR code from portal.vippsmobilepay.com. Opens the Vippsnummer in the Vipps app.
 const vippsLink = `https://qr.vipps.no/vn/${vippsNumber}`;
+// The link inside public/grasrot-qr.png
+const grasrotLink = 'https://www.norsk-tipping.no/grasrotandelen/mottaker/937766556';
 
 const offers = [
 	{ name: 'Natur og dyr', text: 'Aktiviteter knyttet til natur og dyr, for alle aldersgrupper.' },
@@ -212,6 +214,14 @@ const offers = [
 							<strong class="number">{vippsNumber}</strong>
 						</p>
 						<a class="button" href={vippsLink}>Vipps nå</a>
+					</div>
+					<div id="grasrot" class="text">
+						<h2>Grasrotandelen</h2>
+						<p>
+							Spiller du hos Norsk Tipping? Skann koden med mobilen,
+							eller <a href={grasrotLink}>velg oss som grasrotmottaker her</a>.
+						</p>
+						<img class="qr" src={`${base}grasrot-qr.png`} alt="QR-kode til Grasrotandelen hos Norsk Tipping" width="526" height="526" />
 					</div>
 					<div id="kontakt" class="text">
 						<h2>Kontakt</h2>
@@ -607,7 +617,17 @@ const offers = [
 	}
 
 	.contact .split {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 		row-gap: 3rem;
+	}
+
+	/* The file is transparent without a margin; scanners need the white background and edge */
+	.qr {
+		width: 11rem;
+		height: auto;
+		padding: 1rem;
+		border-radius: 6px;
+		background: #fff;
 	}
 
 	.contact .text {
@@ -757,10 +777,6 @@ const offers = [
 	@media (min-width: 45rem) {
 		.split {
 			grid-template-columns: 1fr 2fr;
-		}
-
-		.contact .split {
-			grid-template-columns: 1fr 1fr;
 		}
 	}
 

@@ -1,13 +1,19 @@
 <?php
-// The membership card that medlem.php sends to new members: a PDF in business card size (85 x 55 mm).
-// Modelled on the association's own card design. All measures are in points, 72 to an inch.
+// The membership card that medlem.php sends to new members: a PDF with the design from medlemskort.png
+// and the member's details written in its white boxes. Font sizes are in points, 72 to an inch.
 declare(strict_types=1);
 
 const CARD_SENDER = 'post@tunetformestring.no';
-const CARD_WIDTH = 85 / 25.4 * 72;
-const CARD_HEIGHT = 55 / 25.4 * 72;
-const CARD_TEXT_LEFT = 107;
-const CARD_TEXT_WIDTH = 124;
+// The design is 1051 x 602 pixels at 300 pixels per inch, which is a business card of 89 x 51 mm.
+const CARD_PIXEL = 72 / 300;
+// The white boxes in the design, in pixels: left, top, width, height. Measure them again if the design changes.
+const CARD_BOXES = [
+	'name' => [104, 99, 509, 58],
+	'address' => [104, 214, 509, 92],
+	'number' => [104, 393, 239, 57],
+	'expires' => [376, 393, 237, 57],
+];
+const CARD_LINE = 1.15; // line height, as a part of the font size
 // Widths of characters in Helvetica, in thousandths of the font size. The rest are 556 or close to it.
 const CHARACTER_WIDTHS = [
 	222 => "'ijl‚‘’", 278 => ' !,./:;I[\]ftÌÍÎÏìíîï|', 333 => '()-`r„“”', 500 => 'Jcksvxyzšžçýÿ', 611 => 'FTZŽßø+<=>~',
@@ -25,20 +31,20 @@ function text_width(string $text, float $size): float
 	return array_sum(array_map(fn($character) => $widths[$character] ?? 556, mb_str_split($text))) * $size / 1000;
 }
 
-/** Splits text into lines that fit on the card, also in the middle of very long words. */
-function wrap_text(string $text, float $size): array
+/** Splits text into lines of at most $width points, also in the middle of very long words. */
+function wrap_text(string $text, float $size, float $width): array
 {
 	$lines = [];
 	$line = '';
 	foreach (preg_split('/\s+/u', $text) as $word) {
-		if ($line !== '' && text_width("$line $word", $size) > CARD_TEXT_WIDTH) {
+		if ($line !== '' && text_width("$line $word", $size) > $width) {
 			$lines[] = $line;
 			$line = '';
 		}
 		$line = ltrim("$line $word");
-		while (text_width($line, $size) > CARD_TEXT_WIDTH) {
+		while (text_width($line, $size) > $width) {
 			$length = mb_strlen($line) - 1;
-			while (text_width(mb_substr($line, 0, $length), $size) > CARD_TEXT_WIDTH) {
+			while (text_width(mb_substr($line, 0, $length), $size) > $width) {
 				$length--;
 			}
 			$lines[] = mb_substr($line, 0, $length);
@@ -62,61 +68,53 @@ function card_letters(string $text): string
 /** The card as a PDF file. */
 function card_pdf(array $member, int $number): string
 {
-	$content = '';
-	$write = function (float $y, string $text, float $size, string $font = 'Regular', string $color = '0.122 0.239 0.212') use (&$content) {
-		$content .= sprintf("BT /%s %.2F Tf %s rg %.2F %.2F Td <%s> Tj ET\n", $font, $size, $color, CARD_TEXT_LEFT, CARD_HEIGHT - $y, bin2hex(mb_convert_encoding($text, 'Windows-1252', 'UTF-8')));
-	};
-
-	// Background, dividing line and logo
-	$content .= sprintf("0.953 0.961 0.937 rg 0 0 %.2F %.2F re f\n", CARD_WIDTH, CARD_HEIGHT);
-	$content .= sprintf("0.122 0.239 0.212 rg 97 15 0.8 %.2F re f\n", CARD_HEIGHT - 30);
-	$content .= sprintf("q 78 0 0 41.6 11 %.2F cm /Logo Do Q\n", (CARD_HEIGHT - 41.6) / 2);
-
-	$write(25, 'Medlemskort', 13, 'Bold', '0.180 0.302 0.275');
-	// Long names and addresses get smaller letters, so that everything fits above the contact details.
-	$size = 8.5;
-	do {
-		$size -= 0.5;
-		$fields = [
-			'Navn:' => wrap_text(card_letters($member['name']), $size),
-			'Adresse:' => wrap_text(card_letters($member['address']), $size),
-			'Medlemsnummer:' => [(string) $number],
-		];
-	} while (array_sum(array_map('count', $fields)) * $size * 1.2 > 40);
-	$y = 39;
-	foreach ($fields as $label => $lines) {
-		$write($y, $label, 6, 'Bold');
-		foreach ($lines as $line) {
-			$y += $size * 1.2;
-			$write($y, $line, $size);
-		}
-		$y += 11.5;
+	// The compressed pixels of a plain PNG file can be put in the PDF as they are.
+	$png = file_get_contents(__DIR__ . '/medlemskort.png');
+	['width' => $width, 'height' => $height, 'format' => $format] = unpack('Nwidth/Nheight/a5format', $png, 16);
+	if ($format !== "\x08\x02\0\0\0") {
+		throw new RuntimeException('medlemskort.png must be an 8-bit RGB file without transparency or interlacing');
 	}
-	$write(CARD_HEIGHT - 31.5, '+47 99 55 44 90', 6);
-	$write(CARD_HEIGHT - 23.5, CARD_SENDER, 6);
-	$write(CARD_HEIGHT - 15.5, 'Snertingdalsvegen 1816, 2838 Snertingdal', 6);
-
-	// A PDF can hold the compressed pixels and the colours of a simple PNG file as they are.
-	$png = file_get_contents(__DIR__ . '/medlemskort-logo.png');
-	$chunks = ['PLTE' => '', 'IDAT' => ''];
+	$pixels = '';
 	for ($at = 8; $at < strlen($png); $at += 12 + $length) {
 		['length' => $length, 'type' => $type] = unpack('Nlength/a4type', $png, $at);
-		$chunks[$type] = ($chunks[$type] ?? '') . substr($png, $at + 8, $length);
+		$pixels .= $type === 'IDAT' ? substr($png, $at + 8, $length) : '';
 	}
-	['width' => $width, 'height' => $height, 'bits' => $bits] = unpack('Nwidth/Nheight/Cbits', $chunks['IHDR']);
-	$colors = strlen($chunks['PLTE']) / 3 - 1;
+	$pageWidth = $width * CARD_PIXEL;
+	$pageHeight = $height * CARD_PIXEL;
+
+	$content = sprintf("q %.2F 0 0 %.2F 0 0 cm /Design Do Q\n0.122 0.239 0.212 rg\n", $pageWidth, $pageHeight);
+	$values = [
+		'name' => card_letters($member['name']),
+		'address' => card_letters($member['address']),
+		'number' => (string) $number,
+		// The fee is for a calendar year, see paid_year in the member list.
+		'expires' => '31.12.' . date('Y'),
+	];
+	foreach ($values as $box => $text) {
+		[$left, $top, $boxWidth, $boxHeight] = array_map(fn($pixels) => $pixels * CARD_PIXEL, CARD_BOXES[$box]);
+		// Long text gets smaller letters, so that it stays inside the box.
+		$size = 9.5;
+		do {
+			$size -= 0.5;
+			$lines = wrap_text($text, $size, $boxWidth - 6);
+			$textHeight = count($lines) * $size * CARD_LINE;
+		} while ($textHeight > $boxHeight - 2);
+		// The first line's baseline, with the text in the middle of the box. Capital letters are 0.72 of the font size.
+		$y = $top + ($boxHeight - $textHeight) / 2 + $size * (CARD_LINE + 0.72) / 2;
+		foreach ($lines as $line) {
+			$content .= sprintf("BT /Regular %.2F Tf %.2F %.2F Td <%s> Tj ET\n", $size, $left + 3, $pageHeight - $y, bin2hex(mb_convert_encoding($line, 'Windows-1252', 'UTF-8')));
+			$y += $size * CARD_LINE;
+		}
+	}
 
 	$stream = fn(string $dictionary, string $data) => "<< $dictionary /Length " . strlen($data) . " >>\nstream\n$data\nendstream";
-	$font = fn(string $name) => "<< /Type /Font /Subtype /Type1 /BaseFont /$name /Encoding /WinAnsiEncoding >>";
 	$objects = [
 		'<< /Type /Catalog /Pages 2 0 R /Lang (nb) >>',
 		'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-		sprintf('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2F %.2F] /Contents 4 0 R /Resources << /Font << /Regular 5 0 R /Bold 6 0 R >> /XObject << /Logo 7 0 R >> >> >>', CARD_WIDTH, CARD_HEIGHT),
+		sprintf('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2F %.2F] /Contents 4 0 R /Resources << /Font << /Regular 5 0 R >> /XObject << /Design 6 0 R >> >> >>', $pageWidth, $pageHeight),
 		$stream('', $content),
-		$font('Helvetica'),
-		$font('Helvetica-Bold'),
-		$stream("/Type /XObject /Subtype /Image /Width $width /Height $height /BitsPerComponent $bits /ColorSpace [/Indexed /DeviceRGB $colors <" . bin2hex($chunks['PLTE'])
-			. ">] /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 1 /BitsPerComponent $bits /Columns $width >>", $chunks['IDAT']),
+		'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+		$stream("/Type /XObject /Subtype /Image /Width $width /Height $height /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns $width >>", $pixels),
 	];
 	$pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
 	$index = "0000000000 65535 f \n";

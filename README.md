@@ -17,8 +17,11 @@ Astro site with a membership form and a small member list in PHP. Page content i
 - Bots are stopped by a hidden field, a limit per IP address, and a script that sends how long the page has been
   open. Sign-ups after less than 3 seconds (`MIN_TIME`), or without JavaScript, are refused.
 - New members from the form get a membership card by email when they sign up, before they have paid. The card is
-  a PDF of 85 x 55 mm, made in `public/admin/medlemskort.php`, and is sent with PHP's `mail()` from post@tunetformestring.no. Members added in
+  a PDF of 89 x 51 mm, made in `public/admin/medlemskort.php`, and is sent with PHP's `mail()` from post@tunetformestring.no. Members added in
   `/admin/` get no card. If a card cannot be sent, the sign-up still works and the PHP error log says "Card not sent".
+- The card's design is `public/admin/medlemskort.png`, exported from Canva without the member's details. A new design
+  must be a PNG without transparency. If the white boxes move, update `CARD_BOXES` in `medlemskort.php`.
+- The expiry date on the card is 31 December of the year the member signs up, because the fee is per calendar year.
 - The member number is the `id` column in `members`. The database assigns it, and it never changes.
 - Copy `config.example.php` to `private/config.php`, both here and on the server, where `private/` is
   next to `public_html/`.

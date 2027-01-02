@@ -94,22 +94,26 @@ check('new member gets a card', $cards() === 1 && str_contains($mail(), 'To: ola
 preg_match('~filename="medlemskort.pdf".*?\R\R(.*?)--~s', $mail(), $m);
 $pdf = base64_decode($m[1]);
 $onCard = fn(string $pdf, string $text) => str_contains($pdf, '<' . bin2hex(mb_convert_encoding($text, 'Windows-1252', 'UTF-8')) . '>');
-check('card is a PDF of 85 x 55 mm', str_starts_with($pdf, '%PDF-') && str_contains($pdf, '/MediaBox [0 0 240.94 155.91]'));
+check('card is a PDF of 89 x 51 mm', str_starts_with($pdf, '%PDF-') && str_contains($pdf, '/MediaBox [0 0 252.24 144.48]'));
+check('card shows the end of the year as expiry date', $onCard($pdf, '31.12.' . date('Y')));
 check('card shows name, address and member number', $onCard($pdf, $ola['name']) && $onCard($pdf, $ola['address']) && $onCard($pdf, (string) $one('SELECT id FROM members')));
 preg_match('~xref\n0 \d+\n(.*?)trailer.*startxref\n(\d+)~s', $pdf, $m);
 preg_match_all('/^(\d{10}) 00000 n/m', $m[1], $places);
-check('the PDF index is right', substr($pdf, (int) $m[2], 4) === 'xref' && count($places[1]) === 7
+check('the PDF index is right', substr($pdf, (int) $m[2], 4) === 'xref' && count($places[1]) === 6
 	&& !array_filter($places[1], fn($place, $i) => !str_starts_with(substr($pdf, (int) $place), $i + 1 . ' 0 obj'), ARRAY_FILTER_USE_BOTH));
 require __DIR__ . '/public/admin/medlemskort.php';
 foreach (['Łukasz Żółć-Ødegård' => 'Lukasz Zólc-Ødegård', str_repeat('W', 100) => null] as $name => $expected) {
 	$pdf = card_pdf(['name' => $name, 'address' => str_repeat('Wergelands ', 18)], 99999);
-	preg_match_all('~/Regular ([\d.]+) Tf .*? ([\d.]+) Td <(\w+)>~', $pdf, $texts, PREG_SET_ORDER);
-	$fits = true;
-	foreach ($texts as [, $size, , $hex]) {
-		$fits = $fits && text_width(mb_convert_encoding(hex2bin($hex), 'UTF-8', 'Windows-1252'), (float) $size) <= CARD_TEXT_WIDTH;
-	}
-	// The last three texts are the contact details; the one before is the member number.
-	check('long text fits on the card: ' . mb_substr($name, 0, 20), $fits && $texts[count($texts) - 4][2] > $texts[count($texts) - 3][2] + 6 && (!$expected || $onCard($pdf, $expected)));
+	preg_match_all('~/Regular ([\d.]+) Tf ([\d.]+) ([\d.]+) Td <(\w+)>~', $pdf, $texts, PREG_SET_ORDER);
+	$outside = array_filter($texts, function ($text) {
+		[, $size, $x, $y, $hex] = $text;
+		$right = $x + text_width(mb_convert_encoding(hex2bin($hex), 'UTF-8', 'Windows-1252'), (float) $size);
+		$baseline = 602 * CARD_PIXEL - $y;
+		// Letters reach 0.72 of the size above the baseline and 0.21 below it.
+		return !array_filter(CARD_BOXES, fn($box) => $x >= $box[0] * CARD_PIXEL && $right <= ($box[0] + $box[2]) * CARD_PIXEL
+			&& $baseline - 0.72 * $size >= $box[1] * CARD_PIXEL && $baseline + 0.21 * $size <= ($box[1] + $box[3]) * CARD_PIXEL);
+	});
+	check('text stays inside the boxes: ' . mb_substr($name, 0, 20), count($texts) >= 4 && !$outside && (!$expected || $onCard($pdf, $expected)));
 }
 check('signing up twice gives the same answer', str_contains(request($visitor, 'medlem.php', $ola), '#takk'));
 check('signing up twice stores one member', (int) $one('SELECT COUNT(*) FROM members') === 1);

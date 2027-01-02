@@ -192,6 +192,13 @@ const offers = [
 								La dette feltet stå tomt
 								<input name="website" tabindex="-1" autocomplete="off" />
 							</label>
+							<input type="hidden" name="time" />
+							<noscript>
+								<p>
+									Skjemaet virker bare med JavaScript. Slå det på, eller meld deg inn ved å skrive til
+									<a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a>.
+								</p>
+							</noscript>
 							<p>
 								Opplysningene du oppgir blir kun brukt til å administrere medlemskapet ditt.
 								Les mer i <a href={`${base}personvern/`}>personvernerklæringen</a>.
@@ -251,6 +258,12 @@ const offers = [
 			const close = () => menu.hidePopover();
 			menu.addEventListener('click', close);
 			matchMedia('(min-width: 45rem)').addEventListener('change', close);
+
+			// Tells medlem.php how long the page has been open, in milliseconds, which stops simple bots.
+			const form = document.querySelector('form')!;
+			form.addEventListener('submit', () => {
+				form.querySelector<HTMLInputElement>('[name=time]')!.value = String(Math.round(performance.now()));
+			});
 		</script>
 	</body>
 </html>

@@ -6,6 +6,7 @@ require __DIR__ . '/admin/vipps.php';
 require __DIR__ . '/admin/medlemskort.php';
 
 const FEE = 50; // kroner; also written in src/pages/index.astro
+const MIN_TIME = 3000; // milliseconds; nobody fills in the form faster than this
 
 function finish(string $message): never
 {
@@ -20,8 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 try {
 	$visitor = 'signup ' . $_SERVER['REMOTE_ADDR'];
 	[$member, $error] = clean_member($_POST);
-	// "website" is hidden from people, so only bots fill it in.
-	if ($error || $member['address'] === '' || ($_POST['website'] ?? '') !== '' || throttled($visitor, 20)) {
+	// "website" is hidden from people, so only bots fill it in. "time" is set by the script on the page,
+	// so it is missing when a bot posts the form without running the script.
+	$bot = ($_POST['website'] ?? '') !== '' || (int) ($_POST['time'] ?? 0) < MIN_TIME;
+	if ($error || $member['address'] === '' || $bot || throttled($visitor, 20)) {
 		finish('feil');
 	}
 	record_attempt($visitor);

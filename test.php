@@ -84,7 +84,7 @@ $post = function (CurlHandle $curl, array $fields) {
 
 // Sign-up
 $visitor = $client();
-$ola = ['name' => "Ola <b>O'Nordmann</b>", 'email' => 'Ola@Example.no', 'phone' => '+47 900 00 000', 'address' => 'Storgata 1 <b>, 0155 Oslo'];
+$ola = ['name' => "Ola <b>O'Nordmann</b>", 'email' => 'Ola@Example.no', 'phone' => '+47 900 00 000', 'address' => 'Storgata 1 <b>, 0155 Oslo', 'time' => '3000'];
 check('sign-up is accepted', str_contains(request($visitor, 'medlem.php', $ola), 'Location: ./#takk'));
 check('email is stored in lower case', $one('SELECT email FROM members') === 'ola@example.no');
 check('address is stored', $one('SELECT address FROM members') === $ola['address']);
@@ -115,7 +115,7 @@ check('signing up twice gives the same answer', str_contains(request($visitor, '
 check('signing up twice stores one member', (int) $one('SELECT COUNT(*) FROM members') === 1);
 check('signing up twice sends one card', $cards() === 1);
 check('two people can share an email', str_contains(request($visitor, 'medlem.php', ['name' => 'Kari'] + $ola), '#takk') && (int) $one('SELECT COUNT(*) FROM members') === 2);
-foreach (['no name' => ['name' => ' '], 'bad email' => ['email' => 'ola'], 'bad phone' => ['phone' => 'ring meg'], 'no address' => ['address' => ' '], 'long address' => ['address' => str_repeat('x', 201)], 'array as name' => ['name' => ['x']], 'bot field' => ['website' => 'x', 'name' => 'Bot']] as $what => $change) {
+foreach (['no name' => ['name' => ' '], 'bad email' => ['email' => 'ola'], 'bad phone' => ['phone' => 'ring meg'], 'no address' => ['address' => ' '], 'long address' => ['address' => str_repeat('x', 201)], 'array as name' => ['name' => ['x']], 'bot field' => ['website' => 'x', 'name' => 'Bot'], 'no script' => ['time' => '', 'name' => 'Bot'], 'too fast' => ['time' => '2999', 'name' => 'Bot'], 'array as time' => ['time' => ['9999'], 'name' => 'Bot']] as $what => $change) {
 	check("rejected: $what", str_contains(request($visitor, 'medlem.php', $change + $ola), '#feil'));
 }
 check('rejected sign-ups are not stored', (int) $one('SELECT COUNT(*) FROM members') === 2);

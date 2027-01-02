@@ -30,13 +30,15 @@ Astro site with a membership form and a small member list in PHP. Page content i
 - `setup.php` does not change existing tables. A database from before the address field needs this once,
   before the new version is published:
   `ALTER TABLE members ADD address VARCHAR(200) NOT NULL DEFAULT '';`
-- The fee is written in the "Bli medlem" section of `src/pages/index.astro`.
+- The fee is written in the "Bli medlem" section of `src/pages/index.astro` and in `src/pages/salgsvilkar.astro`.
 - `vippsNumber` is set at the top of the same file.
 
 ## Vipps
 
 - `public/medlem.php` starts the 50 kr fee (`FEE`). Vipps sends people back to `betaling.php`, which collects the money and marks the member as paid.
   The calls to Vipps are in `public/admin/vipps.php`.
+- The terms of sale are in `src/pages/salgsvilkar.astro`. Each payment has a link to them, and Vipps makes people
+  accept them before paying. Publish the page before the keys are added.
 - Fill in the `vipps` part of `private/config.php`, see `config.example.php`. Without it, members are asked
   to pay to the Vippsnummer by hand. That is how it works until Payment Integration is approved by Vipps.
   Rename `vipps` to `vipps_off` to turn the payments off without removing the keys.

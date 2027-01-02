@@ -197,6 +197,8 @@ $ref = $sent['reference'];
 check('the fee is 50 kr', $sent['amount'] === ['currency' => 'NOK', 'value' => 5000]);
 check('the phone number is filled in at Vipps', $sent['customer'] === ['phoneNumber' => '4790000000']);
 check('Vipps sends people back to betaling.php', $sent['returnUrl'] === "https://example.no/betaling.php?ref=$ref");
+check('Vipps gets a link to the terms of sale', $sent['merchantLegalLinks'] === ['termsOfSaleUrl' => 'https://example.no/salgsvilkar/']
+	&& is_file(__DIR__ . '/src/pages/salgsvilkar.astro'));
 check('unanswered payment is waiting', str_contains(request($visitor, "betaling.php?ref=$ref"), '#venter') && !$paidYear());
 $state('ABORTED');
 check('cancelled payment does not pay', str_contains(request($visitor, "betaling.php?ref=$ref"), '#avbrutt') && !$paidYear());

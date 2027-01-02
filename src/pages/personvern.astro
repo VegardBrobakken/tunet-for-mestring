@@ -1,4 +1,5 @@
 ---
+import '../text.css';
 // Describes what medlem.php, betaling.php and admin/ store. Update it when they change.
 const base = import.meta.env.BASE_URL;
 ---
@@ -100,53 +101,3 @@ const base = import.meta.env.BASE_URL;
 		</main>
 	</body>
 </html>
-
-<style>
-	body {
-		margin: 0;
-		background: #f3f5ef;
-		color: #1b2623;
-		font: 1.125rem/1.6 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
-	}
-
-	main {
-		width: min(100% - 2.5rem, 40rem);
-		margin-inline: auto;
-		padding-block: 2rem 4rem;
-	}
-
-	h1,
-	h2 {
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-	}
-
-	h1 {
-		font-size: clamp(2rem, 8vw, 3rem);
-		overflow-wrap: break-word;
-	}
-
-	h2 {
-		margin: 2.5rem 0 0.75rem;
-		font-size: 1.5rem;
-	}
-
-	p,
-	ul {
-		margin: 0 0 1rem;
-	}
-
-	ul {
-		padding-left: 1.25rem;
-	}
-
-	a {
-		color: inherit;
-		text-underline-offset: 0.25em;
-	}
-
-	:focus-visible {
-		outline: 3px solid #9b3527;
-		outline-offset: 3px;
-	}
-</style>

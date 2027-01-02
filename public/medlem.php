@@ -5,7 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/admin/vipps.php';
 require __DIR__ . '/admin/medlemskort.php';
 
-const FEE = 50; // kroner; also written in src/pages/index.astro
+const FEE = 50; // kroner; also written in src/pages/index.astro and salgsvilkar.astro
 const MIN_TIME = 3000; // milliseconds; nobody fills in the form faster than this
 
 function finish(string $message): never

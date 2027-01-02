@@ -1,0 +1,99 @@
+---
+import '../text.css';
+// Vipps requires these topics: https://vippsmobilepay.com/nb-NO/krav-til-nettside
+// admin/vipps.php sends the address of this page with every payment, so do not rename it alone.
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="format-detection" content="telephone=no" />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<title>Salgsvilkår – Tunet for Mestring</title>
+	</head>
+	<body>
+		<main>
+			<p><a href={base}>Til forsiden</a></p>
+			<h1>Salgsvilkår</h1>
+			<p>Disse vilkårene gjelder når du kjøper medlemskap i Tunet for Mestring på nettsiden.</p>
+
+			<h2>Parter</h2>
+			<p>Avtalen er mellom deg som melder deg inn, og foreningen:</p>
+			<p>
+				Tunet for Mestring<br />
+				Org.nr. 937 766 556<br />
+				Snertingdalsvegen 1816, 2838 Snertingdal<br />
+				<a href="tel:+4799554490">995 54 490</a><br />
+				<a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a>
+			</p>
+
+			<h2>Pris og betaling</h2>
+			<p>
+				Medlemskapet koster 50 kr per kalenderår. Det kommer ingen gebyrer i tillegg. Du betaler med
+				Vipps når du melder deg inn.
+			</p>
+			<p>
+				Medlemskapet fornyes ikke automatisk, og vi trekker deg aldri for et nytt år. Vil du fortsette
+				som medlem, fyller du ut <a href={`${base}#medlem`}>innmeldingsskjemaet</a> igjen med samme navn
+				og e-postadresse, og betaler for det nye året.
+			</p>
+
+			<h2>Levering</h2>
+			<p>
+				Medlemskapet gjelder fra betalingen er registrert og til og med 31. desember samme år, uansett
+				når på året du melder deg inn. Medlemskortet sender vi på e-post når du melder deg inn for første gang.
+				Har du ikke fått det, tar du kontakt med oss.
+			</p>
+
+			<h2>Angrerett</h2>
+			<p>
+				Du kan angre kjøpet innen 14 dager fra dagen du betalte, uten å oppgi noen grunn. Send en e-post
+				til <a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a> med navnet ditt, og
+				skriv at du vil angre. Da får du tilbake hele beløpet.
+			</p>
+
+			<h2>Retur og tilbakebetaling</h2>
+			<p>
+				Medlemskapet er ikke en vare, så du trenger ikke sende noe tilbake. Når du har krav på å få
+				pengene tilbake, betaler vi dem tilbake med Vipps senest 14 dager etter at du ga oss beskjed.
+			</p>
+
+			<h2>Si opp eller endre medlemskapet</h2>
+			<p>
+				Du kan si opp når som helst ved å sende en e-post
+				til <a href="mailto:post@tunetformestring.no">post@tunetformestring.no</a>. Det er ingen
+				bindingstid. Sier du opp etter at angrefristen på 14 dager er ute, får du ikke tilbake
+				kontingenten for året du har betalt for.
+			</p>
+			<p>
+				Har du fått nytt navn, ny adresse, ny e-postadresse eller nytt telefonnummer, sender du en
+				e-post til samme adresse, så retter vi det.
+			</p>
+
+			<h2>Reklamasjon</h2>
+			<p>
+				Er noe feil med medlemskapet, medlemskortet eller betalingen, tar du kontakt med oss på e-post
+				eller telefon så snart du kan. Vi svarer senest innen 14 dager. Er feilen vår, retter vi den
+				eller betaler pengene tilbake.
+			</p>
+
+			<h2>Konfliktløsning</h2>
+			<p>
+				Er vi uenige, prøver vi først å løse saken sammen. Blir vi ikke enige, kan du ta kontakt
+				med <a href="https://www.forbrukertilsynet.no/">Forbrukertilsynet</a> for veiledning og mekling.
+				Avtalen følger norsk lov, og vilkårene begrenser ikke rettigheter du har etter loven.
+			</p>
+
+			<h2>Personopplysninger</h2>
+			<p>
+				I <a href={`${base}personvern/`}>personvernerklæringen</a> kan du lese hvordan vi behandler
+				opplysningene dine.
+			</p>
+
+			<p>Sist oppdatert 2. januar 2027.</p>
+		</main>
+	</body>
+</html>

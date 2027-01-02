@@ -72,6 +72,8 @@ function start_payment(int $kroner, string $description, int $memberId, string $
 			'userFlow' => 'WEB_REDIRECT',
 			'returnUrl' => config()['vipps']['site'] . "betaling.php?ref=$reference",
 			'paymentDescription' => $description,
+			// Vipps shows the link and makes people accept the terms before they can pay.
+			'merchantLegalLinks' => ['termsOfSaleUrl' => config()['vipps']['site'] . 'salgsvilkar/'],
 		] + ($msisdn ? ['customer' => ['phoneNumber' => $msisdn]] : []))['redirectUrl'];
 	} catch (Throwable $e) {
 		// The visitor never got the address, so this payment cannot be completed.

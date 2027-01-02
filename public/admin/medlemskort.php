@@ -130,7 +130,7 @@ function card_pdf(array $member, int $number): string
 function send_card(array $member, int $number): void
 {
 	$text = "Velkommen som medlem i Tunet for Mestring!\n\n"
-		. "Medlemskortet ditt ligger vedlagt. Det har samme størrelse som et visittkort. Vil du skrive det ut, velger du 100 % eller «Faktisk størrelse».\n\n"
+		. "Medlemskortet ditt ligger vedlagt.\n\n"
 		. "Vennlig hilsen\nTunet for Mestring\n+47 99 55 44 90\n" . CARD_SENDER . "\nSnertingdalsvegen 1816, 2838 Snertingdal\n";
 	$part = fn(string $headers, string $content) => "$headers\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($content));
 	$boundary = bin2hex(random_bytes(16));
@@ -138,7 +138,7 @@ function send_card(array $member, int $number): void
 		. "--$boundary\r\n" . $part("Content-Type: application/pdf; name=\"medlemskort.pdf\"\r\nContent-Disposition: attachment; filename=\"medlemskort.pdf\"", card_pdf($member, $number))
 		. "--$boundary--\r\n";
 	// -f sets the envelope sender, which SPF is checked against.
-	$sent = mail($member['email'], 'Medlemskort fra Tunet for Mestring', $body, [
+	$sent = mail($member['email'], 'Medlemskort - Tunet for Mestring', $body, [
 		'From' => 'Tunet for Mestring <' . CARD_SENDER . '>',
 		'MIME-Version' => '1.0',
 		'Content-Type' => "multipart/mixed; boundary=\"$boundary\"",
